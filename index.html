@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road Planner – G0094</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="app">
+  <div id="bar" hidden>
+    <button data-act="check">Check network</button>
+    <button data-act="pause">Pause</button>
+    <button data-act="restart">Restart level</button>
+    <button data-act="menu">Menu</button>
+  </div>
+  <div id="stage"><canvas id="c" width="960" height="600" aria-label="Road Planner map"></canvas><div id="ov"></div></div>
+</main>
+<script src="core.js"></script>
+<script src="game.js"></script>
+</body></html>
