@@ -40,7 +40,18 @@ const RP = (() => {
   }
   function components(n, roads) { const u = Array.from({ length: n }, (_, i) => i); roads.forEach(([a, b]) => { u[find(u, a)] = find(u, b); }); return u.map((_, i) => find(u, i)); }
   const roadsCost = (nodes, roads) => roads.reduce((s, [a, b]) => s + cost(nodes[a], nodes[b]), 0);
+  // Shared validation keeps the build action and its live preview consistent.
+  function roadProblem(nodes, obs, i, j, roads, currentCost, budget, cap) {
+    if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || i >= nodes.length || j >= nodes.length) return 'Choose two valid settlements';
+    if (i === j) return 'Choose two different settlements';
+    if (roads.some(([a, b]) => (a === i && b === j) || (a === j && b === i))) return 'Those settlements are already linked';
+    const obstruction = blocked(nodes, obs, i, j);
+    if (obstruction) return obstruction;
+    const price = cost(nodes[i], nodes[j]);
+    if (cap && currentCost + price > budget) return `Over budget: this road costs ${price}, only ${budget - currentCost} left.`;
+    return null;
+  }
   const budgetFor = (lv, nodes) => Math.ceil(mst(nodes, lv.obs, []).total * lv.factor);
-  return { LEVELS, NR, SHIFT_EVERY, cost, blocked, mst, components, roadsCost, budgetFor, ptSegDist };
+  return { LEVELS, NR, SHIFT_EVERY, cost, blocked, mst, components, roadsCost, budgetFor, ptSegDist, roadProblem };
 })();
 if (typeof module !== 'undefined') module.exports = RP;
