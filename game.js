@@ -11,8 +11,8 @@ function undoRoad() { if (state !== 'play' || !roadHistory.length) return; roads
 try { unlocked = Math.max(1, +localStorage.getItem('g0094_unlocked') || 1); } catch (e) {}
 
 // ---------- audio (tiny synthesized blips) ----------
-let ac;
-function tone(f, d, type, v, f2) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+let ac, soundEnabled = true;
+function tone(f, d, type, v, f2) { if (!soundEnabled) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
   const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} }
 const sfx = { build() { tone(440, .1, 'triangle', .25, 660); }, bad() { tone(160, .2, 'square', .2, 90); }, del() { tone(300, .12, 'sawtooth', .15, 120); },
@@ -57,7 +57,8 @@ function check() {
   else { try { localStorage.setItem('g0094_unlocked', LV.length); } catch (e) {}
     show(`<h1>Master Planner!</h1><p>${st} All four levels connected. Final score: ${score}</p><div class="row"><button data-act="again">Play again</button><button data-act="menu">Menu</button></div>`); }
 }
-const acts = { levels, help, menu, pause, resume: pause, check, undo: undoRoad, go: b => { score = 0; initLevel(+b.dataset.i); }, next: () => initLevel(level + 1),
+function toggleSound() { soundEnabled = !soundEnabled; const button = document.querySelector('[data-act="sound"]'); if (button) button.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off'; say(soundEnabled ? 'Sound enabled.' : 'Sound muted.'); }
+const acts = { levels, help, menu, pause, resume: pause, check, undo: undoRoad, sound: toggleSound, go: b => { score = 0; initLevel(+b.dataset.i); }, next: () => initLevel(level + 1),
   restart: () => { if (state !== 'menu') { score = scoreStart; initLevel(level); } }, again: () => { score = 0; initLevel(0); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) acts[b.dataset.act](b); });
 
