@@ -25,6 +25,8 @@ ok(RP.blocked([{ x: 0, y: 0 }, { x: 100, y: 0 }], [{ x: 40, y: -10, w: 20, h: 20
 ok(RP.mst(sample, [], [[0, 1], [1, 2]]).total === 0, 'existing roads count as free in MST estimate');
 ok(new Set(RP.components(3, [[0, 1], [1, 2]])).size === 1, 'connected components identify a complete network');
 ok(RP.roadsCost(sample, [[0, 1], [1, 2]]) === 26, 'total road cost is calculated');
+const network = RP.networkStats(sample, [[0, 1], [1, 2]]);
+ok(network.connected && network.linked === 3 && network.roadCount === 2 && network.totalCost === 26, 'network summary reports complete network details');
 ok(RP.roadProblem(sample, [], 0, 1, [], 0, 20, true) === null, 'valid road is allowed');
 ok(RP.roadProblem(sample, [], 0, 1, [[0, 1]], 0, 20, true) !== null, 'duplicate road is rejected');
 ok(RP.roadProblem(sample, [], 0, 0, [], 0, 20, true) !== null, 'same settlement cannot connect to itself');
