@@ -5,6 +5,9 @@ const W = 960, H = 600, LV = RP.LEVELS, NR = RP.NR;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d'), ov = document.getElementById('ov'), bar = document.getElementById('bar');
 let state = 'menu', level = 0, score = 0, scoreStart = 0, nodes = [], roads = [], sel = null, hover = -1, mouse = { x: 0, y: 0 };
 let timeLeft = 0, tries = 0, msg = '', msgT = 0, msgBad = false, shiftT = 0, shiftAnim = 0, shifted = false, unlocked = 1, clock = 0, last = 0;
+const roadHistory = [];
+function rememberRoads() { roadHistory.push(roads.map(road => road.slice())); if (roadHistory.length > 20) roadHistory.shift(); }
+function undoRoad() { if (state !== 'play' || !roadHistory.length) return; roads = roadHistory.pop(); sel = null; say('Last road action undone.'); }
 try { unlocked = Math.max(1, +localStorage.getItem('g0094_unlocked') || 1); } catch (e) {}
 
 // ---------- audio (tiny synthesized blips) ----------
@@ -25,7 +28,7 @@ const roadIdx = (a, b) => roads.findIndex(r => (r[0] === a && r[1] === b) || (r[
 
 function initLevel(i) {
   level = i; const L = LV[i]; scoreStart = score; nodes = L.nodes.map(n => ({ x: n.x, y: n.y, ox: n.x, oy: n.y, alt: n.alt || null, tx: n.x, ty: n.y }));
-  roads = []; sel = null; hover = -1; timeLeft = L.time; tries = L.tries; shiftT = RP.SHIFT_EVERY; shiftAnim = 0; shifted = false; msgT = 0;
+  roads = []; roadHistory.length = 0; sel = null; hover = -1; timeLeft = L.time; tries = L.tries; shiftT = RP.SHIFT_EVERY; shiftAnim = 0; shifted = false; msgT = 0;
   state = 'play'; bar.hidden = false; ov.hidden = true;
   say(i === 0 ? 'Click a settlement, then another, to build a road between them.' : 'Connect every settlement. Stay within budget.');
 }
@@ -54,7 +57,7 @@ function check() {
   else { try { localStorage.setItem('g0094_unlocked', LV.length); } catch (e) {}
     show(`<h1>Master Planner!</h1><p>${st} All four levels connected. Final score: ${score}</p><div class="row"><button data-act="again">Play again</button><button data-act="menu">Menu</button></div>`); }
 }
-const acts = { levels, help, menu, pause, resume: pause, check, go: b => { score = 0; initLevel(+b.dataset.i); }, next: () => initLevel(level + 1),
+const acts = { levels, help, menu, pause, resume: pause, check, undo: undoRoad, go: b => { score = 0; initLevel(+b.dataset.i); }, next: () => initLevel(level + 1),
   restart: () => { if (state !== 'menu') { score = scoreStart; initLevel(level); } }, again: () => { score = 0; initLevel(0); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) acts[b.dataset.act](b); });
 
@@ -84,10 +87,10 @@ cv.addEventListener('click', e => {
     const problem = RP.roadProblem(nodes, L.obs, sel, i, roads, spent(), budget(), L.cap);
     if (problem) { sfx.bad(); say(problem, true); return; }
     const c = RP.cost(nodes[sel], nodes[i]);
-    roads.push([sel, i]); sfx.build(); say(`Road built for ${c}.`); sel = i; return;
+    rememberRoads(); roads.push([sel, i]); sfx.build(); say(`Road built for ${c}.`); sel = i; return;
   }
   const k = roads.findIndex(([a, b]) => RP.ptSegDist(p, nodes[a], nodes[b]) < 8);
-  if (k >= 0) { const [a, b] = roads.splice(k, 1)[0]; sfx.del(); say(`Road demolished, ${RP.cost(nodes[a], nodes[b])} refunded.`); } else sel = null;
+  if (k >= 0) { rememberRoads(); const [a, b] = roads.splice(k, 1)[0]; sfx.del(); say(`Road demolished, ${RP.cost(nodes[a], nodes[b])} refunded.`); } else sel = null;
 });
 // Keep timed levels from continuing unseen when the player changes tabs.
 document.addEventListener('visibilitychange', () => {
