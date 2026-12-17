@@ -57,7 +57,11 @@ const RP = (() => {
     if (cap && currentCost + price > budget) return `Over budget: this road costs ${price}, only ${budget - currentCost} left.`;
     return null;
   }
+  function starRating(actualCost, optimalCost) {
+    if (!Number.isFinite(actualCost) || !Number.isFinite(optimalCost) || optimalCost < 0 || actualCost < 0) return 0;
+    return actualCost <= optimalCost ? 3 : actualCost <= optimalCost * 1.1 ? 2 : 1;
+  }
   const budgetFor = (lv, nodes) => Math.ceil(mst(nodes, lv.obs, []).total * lv.factor);
-  return { LEVELS, NR, SHIFT_EVERY, cost, blocked, mst, components, roadsCost, networkStats, budgetFor, ptSegDist, roadProblem };
+  return { LEVELS, NR, SHIFT_EVERY, cost, blocked, mst, components, roadsCost, networkStats, starRating, budgetFor, ptSegDist, roadProblem };
 })();
 if (typeof module !== 'undefined') module.exports = RP;
