@@ -1,17 +1,36 @@
-// node test.js – sanity checks for levels and cost/connectivity logic
-const RP = require('./core.js'); let bad = 0;
-const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
-RP.LEVELS.forEach((lv, li) => {
-  const states = [lv.nodes.map(n => ({ x: n.x, y: n.y }))];
-  if (lv.shift) states.push(lv.nodes.map(n => n.alt ? { x: n.alt.x, y: n.alt.y } : { x: n.x, y: n.y }));
-  states.forEach((ns, si) => {
-    const m = RP.mst(ns, lv.obs, []);
-    ok(m.connected, `L${li + 1} state ${si} not connectable`);
-    ns.forEach((n, i) => lv.obs.forEach(r => ok(!(n.x > r.x - 20 && n.x < r.x + r.w + 20 && n.y > r.y - 20 && n.y < r.y + r.h + 20), `L${li + 1} node ${i} inside obstacle`)));
-    console.log(`L${li + 1} state ${si}: optimal ${m.total}, budget ${Math.ceil(m.total * lv.factor)}`);
+// node test.js – automated sanity checks for Road Planner core logic.
+const RP = require('./core.js');
+let bad = 0;
+const ok = (condition, message) => {
+  if (!condition) { bad++; console.log('FAIL:', message); }
+};
+
+RP.LEVELS.forEach((level, levelIndex) => {
+  const layouts = [level.nodes.map(n => ({ x: n.x, y: n.y }))];
+  if (level.shift) layouts.push(level.nodes.map(n => n.alt ? { x: n.alt.x, y: n.alt.y } : { x: n.x, y: n.y }));
+  layouts.forEach((nodes, layoutIndex) => {
+    const result = RP.mst(nodes, level.obs, []);
+    ok(result.connected, `L${levelIndex + 1} layout ${layoutIndex} should be connectable`);
+    nodes.forEach((node, nodeIndex) => level.obs.forEach(rect => {
+      ok(!(node.x > rect.x - 20 && node.x < rect.x + rect.w + 20 && node.y > rect.y - 20 && node.y < rect.y + rect.h + 20), `L${levelIndex + 1} node ${nodeIndex} overlaps an obstacle`);
+    }));
+    ok(RP.budgetFor(level, nodes) >= result.total, `L${levelIndex + 1} budget should cover the cheapest network`);
+    console.log(`L${levelIndex + 1} layout ${layoutIndex}: optimal ${result.total}, budget ${Math.ceil(result.total * level.factor)}`);
   });
 });
-ok(RP.cost({ x: 0, y: 0 }, { x: 80, y: 0 }) === 10, 'cost');
-ok(RP.blocked([{ x: 0, y: 0 }, { x: 100, y: 0 }], [{ x: 40, y: -10, w: 20, h: 20 }], 0, 1) !== null, 'obstacle block');
-ok(RP.mst([{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 200, y: 0 }], [], [[0, 1], [1, 2]]).total === 0, 'existing roads free');
-console.log(bad ? bad + ' FAILURES' : 'ALL TESTS PASSED'); process.exit(bad ? 1 : 0);
+
+const sample = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 200, y: 0 }];
+ok(RP.cost({ x: 0, y: 0 }, { x: 80, y: 0 }) === 10, 'road cost calculation');
+ok(RP.blocked([{ x: 0, y: 0 }, { x: 100, y: 0 }], [{ x: 40, y: -10, w: 20, h: 20 }], 0, 1) !== null, 'obstacles block roads');
+ok(RP.mst(sample, [], [[0, 1], [1, 2]]).total === 0, 'existing roads count as free in MST estimate');
+ok(new Set(RP.components(3, [[0, 1], [1, 2]])).size === 1, 'connected components identify a complete network');
+ok(RP.roadsCost(sample, [[0, 1], [1, 2]]) === 26, 'total road cost is calculated');
+ok(RP.roadProblem(sample, [], 0, 1, [], 0, 20, true) === null, 'valid road is allowed');
+ok(RP.roadProblem(sample, [], 0, 1, [[0, 1]], 0, 20, true) !== null, 'duplicate road is rejected');
+ok(RP.roadProblem(sample, [], 0, 0, [], 0, 20, true) !== null, 'same settlement cannot connect to itself');
+ok(RP.roadProblem(sample, [], 0, 2, [], 0, 10, true) !== null, 'over-budget road is rejected');
+ok(RP.roadProblem(sample, [{ x: 40, y: -10, w: 20, h: 20 }], 0, 1, [], 0, 20, false) !== null, 'road through obstacle is rejected');
+ok(RP.roadProblem(sample, [], -1, 1, [], 0, 20, false) !== null, 'invalid settlement index is rejected');
+
+console.log(bad ? `${bad} TEST(S) FAILED` : 'ALL TESTS PASSED');
+process.exit(bad ? 1 : 0);
