@@ -19,6 +19,9 @@ Build a browser-based 2D strategy puzzle in which players connect every settleme
 - Improved small-screen controls, focus visibility, touch target sizing and reduced-motion handling.
 - Centralized road validation so the preview and road-building action use the same rules.
 - Active gameplay now pauses when the browser tab becomes hidden.
+- Added a 20-action undo history for road construction and demolition, with a Ctrl+Z shortcut.
+- Added a sound toggle with a remembered preference and persistent best-score tracking.
+- Added reusable network summary and star-rating helpers.
 - Expanded automated core-logic tests for connectivity, costs, obstacles, duplicate roads, invalid selections and budget limits.
 
 ## Level overview

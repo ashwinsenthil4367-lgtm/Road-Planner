@@ -8,13 +8,13 @@ A single-screen 2D strategy puzzle game built with HTML5 Canvas. Connect every s
 - Mouse-driven road building with a live green/red preview showing whether a road is allowed and what it costs.
 - Simple, consistent cost system: road length ÷ 8, rounded.
 - Obstacles (lakes) that roads cannot cross, and roads cannot pass through other settlements.
-- Demolish any road for a full refund.
+- Demolish any road for a full refund, and undo the most recent road build or demolition (up to 20 actions).
 - Live HUD: total cost, budget, linked settlements, score, countdown timer and remaining checks.
 - Four levels with increasing challenge, including shifting map geometry and hard budget caps.
 - Cheapest-possible network calculated with Kruskal's minimum spanning tree algorithm, used to set budgets and award stars.
 - Start screen, level select, how-to-play, pause, level complete, game over and final screens.
-- Synthesized sound effects (WebAudio), with no external assets.
-- Level progress saved in the browser (localStorage).
+- Synthesized sound effects (WebAudio), with an in-game sound toggle that remembers your preference.
+- Level progress, best score and sound preference saved in the browser (localStorage).
 - Responsive canvas that scales to the window, with mouse and touch input.
 - Accessible page metadata, labelled game canvas, keyboard focus styles and a canvas fallback message.
 - Automatic pause when the browser tab is hidden, helping prevent timed levels from running unseen.
@@ -47,6 +47,7 @@ A single-screen 2D strategy puzzle game built with HTML5 Canvas. Connect every s
 | Browser tab becomes hidden | Automatically pauses an active game |
 | Enter / Check network button | Check the network |
 | P | Pause / resume |
+| Ctrl+Z | Undo the most recent road action |
 | R | Restart level |
 
 ## Scoring
