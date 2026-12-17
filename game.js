@@ -43,7 +43,7 @@ function help() { show(`<h2>How to play</h2><ul>
 <li>Click a road to demolish it and get the money back. Right-click clears your selection.</li>
 <li>Press Check network when all settlements are linked. You win if total cost is within budget.</li>
 <li>Cheaper networks earn more score. Timed levels end when the clock runs out; on shifting levels some settlements move every ${RP.SHIFT_EVERY}s.</li>
-<li>Keys: Enter checks, P pauses, R restarts, Esc deselects.</li></ul><div class="row"><button data-act="menu">Back</button></div>`); }
+<li>Keys: Enter checks, P pauses, R restarts, Ctrl+Z undoes the last road action, Esc deselects.</li></ul><div class="row"><button data-act="menu">Back</button></div>`); }
 function pause() { if (state === 'play') { state = 'paused'; show('<h2>Paused</h2><div class="row"><button data-act="resume">Resume</button></div>'); } else if (state === 'paused') { state = 'play'; ov.hidden = true; } }
 function lose(why) { state = 'lost'; sfx.lose(); show(`<h2>Game over</h2><p>${why}</p><div class="row"><button data-act="restart">Try again</button><button data-act="menu">Menu</button></div>`); }
 function check() {
@@ -98,7 +98,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 document.addEventListener('keydown', e => { const k = e.key.toLowerCase();
-  if (k === 'p') pause(); else if (k === 'r' && state !== 'menu') acts.restart(); else if (k === 'enter' && state === 'play') check(); else if (k === 'escape') sel = null; });
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undoRoad(); }
+  else if (k === 'p') pause(); else if (k === 'r' && state !== 'menu') acts.restart(); else if (k === 'enter' && state === 'play') check(); else if (k === 'escape') sel = null; });
 
 // ---------- rendering ----------
 const NAMES = 'ABCDEFGHIJ';
