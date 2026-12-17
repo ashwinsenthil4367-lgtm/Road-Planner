@@ -12,6 +12,7 @@ try { unlocked = Math.max(1, +localStorage.getItem('g0094_unlocked') || 1); } ca
 
 // ---------- audio (tiny synthesized blips) ----------
 let ac, soundEnabled = true;
+try { soundEnabled = localStorage.getItem('g0094_sound') !== 'off'; } catch (e) {}
 function tone(f, d, type, v, f2) { if (!soundEnabled) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
   const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} }
@@ -57,7 +58,7 @@ function check() {
   else { try { localStorage.setItem('g0094_unlocked', LV.length); } catch (e) {}
     show(`<h1>Master Planner!</h1><p>${st} All four levels connected. Final score: ${score}</p><div class="row"><button data-act="again">Play again</button><button data-act="menu">Menu</button></div>`); }
 }
-function toggleSound() { soundEnabled = !soundEnabled; const button = document.querySelector('[data-act="sound"]'); if (button) button.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off'; say(soundEnabled ? 'Sound enabled.' : 'Sound muted.'); }
+function toggleSound() { soundEnabled = !soundEnabled; try { localStorage.setItem('g0094_sound', soundEnabled ? 'on' : 'off'); } catch (e) {} const button = document.querySelector('[data-act="sound"]'); if (button) button.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off'; say(soundEnabled ? 'Sound enabled.' : 'Sound muted.'); }
 const acts = { levels, help, menu, pause, resume: pause, check, undo: undoRoad, sound: toggleSound, go: b => { score = 0; initLevel(+b.dataset.i); }, next: () => initLevel(level + 1),
   restart: () => { if (state !== 'menu') { score = scoreStart; initLevel(level); } }, again: () => { score = 0; initLevel(0); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) acts[b.dataset.act](b); });
@@ -136,5 +137,6 @@ function draw() {
   if (msgT > 0) { ctx.fillStyle = msgBad ? '#ff8a8a' : '#eaf6ee'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(msg, 16, H - 16); }
 }
 function loop(ts) { const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; update(dt); draw(); requestAnimationFrame(loop); }
+const soundButton = document.querySelector('[data-act="sound"]'); if (soundButton) soundButton.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
 menu(); requestAnimationFrame(loop);
 })();
