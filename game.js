@@ -4,7 +4,8 @@
 const W = 960, H = 600, LV = RP.LEVELS, NR = RP.NR;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d'), ov = document.getElementById('ov'), bar = document.getElementById('bar');
 let state = 'menu', level = 0, score = 0, scoreStart = 0, nodes = [], roads = [], sel = null, hover = -1, mouse = { x: 0, y: 0 };
-let timeLeft = 0, tries = 0, msg = '', msgT = 0, msgBad = false, shiftT = 0, shiftAnim = 0, shifted = false, unlocked = 1, clock = 0, last = 0;
+let timeLeft = 0, tries = 0, msg = '', msgT = 0, msgBad = false, shiftT = 0, shiftAnim = 0, shifted = false, unlocked = 1, clock = 0, last = 0, bestScore = 0;
+try { bestScore = Math.max(0, +localStorage.getItem('g0094_best') || 0); } catch (e) {}
 const roadHistory = [];
 function rememberRoads() { roadHistory.push(roads.map(road => road.slice())); if (roadHistory.length > 20) roadHistory.shift(); }
 function undoRoad() { if (state !== 'play' || !roadHistory.length) return; roads = roadHistory.pop(); sel = null; say('Last road action undone.'); }
@@ -36,7 +37,7 @@ function initLevel(i) {
 
 // ---------- screens ----------
 function show(html) { ov.innerHTML = '<div class="card">' + html + '</div>'; ov.hidden = false; }
-function menu() { state = 'menu'; bar.hidden = true; show('<h1>Road Planner</h1><p>Link every settlement with the cheapest road network you can.</p><div class="row"><button data-act="levels">Play</button><button data-act="help">How to play</button></div>'); }
+function menu() { state = 'menu'; bar.hidden = true; show(`<h1>Road Planner</h1><p>Link every settlement with the cheapest road network you can.</p><p>Best score: ${bestScore}</p><div class="row"><button data-act="levels">Play</button><button data-act="help">How to play</button></div>`); }
 function levels() { state = 'menu'; bar.hidden = true; show('<h2>Choose a level</h2><div class="row">' + LV.map((l, i) => `<button data-act="go" data-i="${i}" ${i < unlocked ? '' : 'disabled'}>${i + 1}. ${l.name}</button>`).join('') + '</div><div class="row"><button data-act="menu">Back</button></div>'); }
 function help() { show(`<h2>How to play</h2><ul>
 <li>Click one settlement, then another, to build a road. Cost = road length ÷ 8, rounded.</li>
@@ -51,7 +52,7 @@ function check() {
   if (state !== 'play') return; const L = LV[level], n = nodes.length, c = connectedCount(), cost = spent(), b = budget(), o = opt();
   let why = c < n ? `Only ${c} of ${n} settlements are connected.` : cost > b ? `Over budget by ${cost - b}. Demolish costly roads and re-plan.` : '';
   if (why) { score = Math.max(0, score - 50); sfx.bad(); say(why, true); if (L.tries && --tries <= 0) lose('You ran out of checks.'); return; }
-  state = 'won'; const stars = cost <= o ? 3 : cost <= o * 1.1 ? 2 : 1, bonus = 1000 + (b - cost) * 15 + Math.floor(timeLeft) * 5 + (cost <= o ? 500 : 0); score += bonus; sfx.win();
+  state = 'won'; const stars = RP.starRating(cost, o), bonus = 1000 + (b - cost) * 15 + Math.floor(timeLeft) * 5 + (cost <= o ? 500 : 0); score += bonus; if (score > bestScore) { bestScore = score; try { localStorage.setItem('g0094_best', String(bestScore)); } catch (e) {} } sfx.win();
   const st = '★'.repeat(stars) + '☆'.repeat(3 - stars);
   if (level + 1 < LV.length) { unlocked = Math.max(unlocked, level + 2); try { localStorage.setItem('g0094_unlocked', unlocked); } catch (e) {}
     show(`<h2>Level ${level + 1} complete! ${st}</h2><p>Cost ${cost} of budget ${b} (cheapest possible: ${o}). Bonus ${bonus}. Total score: ${score}</p><div class="row"><button data-act="next">Next level</button><button data-act="restart">Replay</button><button data-act="menu">Menu</button></div>`); }
