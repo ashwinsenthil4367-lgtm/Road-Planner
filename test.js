@@ -27,6 +27,10 @@ ok(new Set(RP.components(3, [[0, 1], [1, 2]])).size === 1, 'connected components
 ok(RP.roadsCost(sample, [[0, 1], [1, 2]]) === 26, 'total road cost is calculated');
 const network = RP.networkStats(sample, [[0, 1], [1, 2]]);
 ok(network.connected && network.linked === 3 && network.roadCount === 2 && network.totalCost === 26, 'network summary reports complete network details');
+ok(RP.starRating(100, 100) === 3, 'optimal network earns three stars');
+ok(RP.starRating(110, 100) === 2, 'network within ten percent earns two stars');
+ok(RP.starRating(111, 100) === 1, 'cost above ten percent earns one star');
+ok(RP.starRating(-1, 100) === 0, 'invalid score input earns no stars');
 ok(RP.roadProblem(sample, [], 0, 1, [], 0, 20, true) === null, 'valid road is allowed');
 ok(RP.roadProblem(sample, [], 0, 1, [[0, 1]], 0, 20, true) !== null, 'duplicate road is rejected');
 ok(RP.roadProblem(sample, [], 0, 0, [], 0, 20, true) !== null, 'same settlement cannot connect to itself');
