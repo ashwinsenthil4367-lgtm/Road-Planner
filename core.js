@@ -40,6 +40,12 @@ const RP = (() => {
   }
   function components(n, roads) { const u = Array.from({ length: n }, (_, i) => i); roads.forEach(([a, b]) => { u[find(u, a)] = find(u, b); }); return u.map((_, i) => find(u, i)); }
   const roadsCost = (nodes, roads) => roads.reduce((s, [a, b]) => s + cost(nodes[a], nodes[b]), 0);
+  // Summarize the current network for the HUD and other game screens.
+  function networkStats(nodes, roads) {
+    const groups = components(nodes.length, roads);
+    const linked = nodes.length ? groups.filter(group => group === groups[0]).length : 0;
+    return { roadCount: roads.length, totalCost: roadsCost(nodes, roads), linked, total: nodes.length, connected: linked === nodes.length };
+  }
   // Shared validation keeps the build action and its live preview consistent.
   function roadProblem(nodes, obs, i, j, roads, currentCost, budget, cap) {
     if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || j < 0 || i >= nodes.length || j >= nodes.length) return 'Choose two valid settlements';
@@ -52,6 +58,6 @@ const RP = (() => {
     return null;
   }
   const budgetFor = (lv, nodes) => Math.ceil(mst(nodes, lv.obs, []).total * lv.factor);
-  return { LEVELS, NR, SHIFT_EVERY, cost, blocked, mst, components, roadsCost, budgetFor, ptSegDist, roadProblem };
+  return { LEVELS, NR, SHIFT_EVERY, cost, blocked, mst, components, roadsCost, networkStats, budgetFor, ptSegDist, roadProblem };
 })();
 if (typeof module !== 'undefined') module.exports = RP;
