@@ -81,15 +81,19 @@ cv.addEventListener('click', e => {
   if (state !== 'play') return; const p = pt(e), i = nodeAt(p), L = LV[level];
   if (i >= 0) {
     if (sel === null) { sel = i; return; } if (sel === i) { sel = null; return; }
-    if (roadIdx(sel, i) >= 0) { say('Those settlements are already linked. Click the road to demolish it.', true); return; }
-    const why = RP.blocked(nodes, L.obs, sel, i), c = RP.cost(nodes[sel], nodes[i]);
-    if (why) { sfx.bad(); say(why, true); return; }
-    if (L.cap && spent() + c > budget()) { sfx.bad(); say(`Over budget: this road costs ${c}, only ${budget() - spent()} left.`, true); return; }
+    const problem = RP.roadProblem(nodes, L.obs, sel, i, roads, spent(), budget(), L.cap);
+    if (problem) { sfx.bad(); say(problem, true); return; }
+    const c = RP.cost(nodes[sel], nodes[i]);
     roads.push([sel, i]); sfx.build(); say(`Road built for ${c}.`); sel = i; return;
   }
   const k = roads.findIndex(([a, b]) => RP.ptSegDist(p, nodes[a], nodes[b]) < 8);
   if (k >= 0) { const [a, b] = roads.splice(k, 1)[0]; sfx.del(); say(`Road demolished, ${RP.cost(nodes[a], nodes[b])} refunded.`); } else sel = null;
 });
+// Keep timed levels from continuing unseen when the player changes tabs.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'play') pause();
+});
+
 document.addEventListener('keydown', e => { const k = e.key.toLowerCase();
   if (k === 'p') pause(); else if (k === 'r' && state !== 'menu') acts.restart(); else if (k === 'enter' && state === 'play') check(); else if (k === 'escape') sel = null; });
 
@@ -106,8 +110,8 @@ function draw() {
   roads.forEach(([a, b]) => { line(nodes[a], nodes[b], 10, '#3a3f47'); line(nodes[a], nodes[b], 2, '#ffc247', [8, 8]); });
   roads.forEach(([a, b]) => pill((nodes[a].x + nodes[b].x) / 2, (nodes[a].y + nodes[b].y) / 2, RP.cost(nodes[a], nodes[b]), '#eaf6ee'));
   if (state === 'play' && sel !== null) { // preview of the road about to be built
-    if (hover >= 0 && hover !== sel) { const why = RP.blocked(nodes, LV[level].obs, sel, hover), c = RP.cost(nodes[sel], nodes[hover]), over = LV[level].cap && spent() + c > budget(), ok = !why && !over && roadIdx(sel, hover) < 0;
-      line(nodes[sel], nodes[hover], 6, ok ? '#b7f34a' : '#ff5d5d', [10, 6]); pill((nodes[sel].x + nodes[hover].x) / 2, (nodes[sel].y + nodes[hover].y) / 2 - 18, ok ? 'cost ' + c : (why || (over ? 'over budget' : 'already built')), ok ? '#b7f34a' : '#ff5d5d'); }
+    if (hover >= 0 && hover !== sel) { const problem = RP.roadProblem(nodes, LV[level].obs, sel, hover, roads, spent(), budget(), LV[level].cap), c = RP.cost(nodes[sel], nodes[hover]), ok = !problem;
+      line(nodes[sel], nodes[hover], 6, ok ? '#b7f34a' : '#ff5d5d', [10, 6]); pill((nodes[sel].x + nodes[hover].x) / 2, (nodes[sel].y + nodes[hover].y) / 2 - 18, ok ? 'cost ' + c : problem, ok ? '#b7f34a' : '#ff5d5d'); }
     else line(nodes[sel], mouse, 3, '#ffffff88', [4, 6]); }
   const comp = RP.components(nodes.length, roads);
   nodes.forEach((n, i) => { const linked = comp[i] === comp[0] && roads.length;
