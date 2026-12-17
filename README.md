@@ -1,20 +1,24 @@
+
 # Road Planner (G0094)
 
 A single-screen 2D strategy puzzle game built with HTML5 Canvas. Connect every settlement with roads while spending as little as possible. Runs entirely in the browser, with no frameworks, backend or build step.
 
 ## Features
 
-- Mouse-driven road building with a live green/red preview showing whether a road is allowed and what it costs
-- Simple, consistent cost system: road length ÷ 8, rounded
-- Obstacles (lakes) that roads cannot cross, and roads cannot pass through other settlements
-- Demolish any road for a full refund
-- Live HUD: total cost, budget, linked settlements, score, countdown timer and remaining checks
-- Four levels with increasing challenge, including shifting map geometry and hard budget caps
-- Cheapest-possible network calculated with Kruskal's minimum spanning tree algorithm, used to set budgets and award stars
-- Start screen, level select, how-to-play, pause, level complete, game over and final screens
-- Synthesized sound effects (WebAudio), with no external assets
-- Level progress saved in the browser (localStorage)
-- Responsive canvas that scales to the window, with mouse and touch input
+- Mouse-driven road building with a live green/red preview showing whether a road is allowed and what it costs.
+- Simple, consistent cost system: road length ÷ 8, rounded.
+- Obstacles (lakes) that roads cannot cross, and roads cannot pass through other settlements.
+- Demolish any road for a full refund.
+- Live HUD: total cost, budget, linked settlements, score, countdown timer and remaining checks.
+- Four levels with increasing challenge, including shifting map geometry and hard budget caps.
+- Cheapest-possible network calculated with Kruskal's minimum spanning tree algorithm, used to set budgets and award stars.
+- Start screen, level select, how-to-play, pause, level complete, game over and final screens.
+- Synthesized sound effects (WebAudio), with no external assets.
+- Level progress saved in the browser (localStorage).
+- Responsive canvas that scales to the window, with mouse and touch input.
+- Accessible page metadata, labelled game canvas, keyboard focus styles and a canvas fallback message.
+- Automatic pause when the browser tab is hidden, helping prevent timed levels from running unseen.
+- Shared road validation keeps the live preview and actual build rules consistent.
 
 ## Levels
 
@@ -40,15 +44,16 @@ A single-screen 2D strategy puzzle game built with HTML5 Canvas. Connect every s
 | Click settlement, then another | Build a road |
 | Click a road | Demolish it (refund) |
 | Right-click / Esc | Clear selection |
+| Browser tab becomes hidden | Automatically pauses an active game |
 | Enter / Check network button | Check the network |
 | P | Pause / resume |
 | R | Restart level |
 
 ## Scoring
 
-- Level bonus: 1000 + 15 × (budget − cost) + 5 × seconds left (timed levels) + 500 if your network is as cheap as possible
-- Failed check (not connected, or over budget): −50 points
-- Stars: ★★★ at the cheapest cost, ★★ within 10% of it, ★ otherwise
+- Level bonus: 1000 + 15 × (budget − cost) + 5 × seconds left (timed levels) + 500 if your network is as cheap as possible.
+- Failed check (not connected, or over budget): −50 points.
+- Stars: ★★★ at the cheapest cost, ★★ within 10% of it, ★ otherwise.
 
 ## Run locally
 
@@ -67,11 +72,11 @@ Requires Node.js:
 node test.js
 ```
 
-This verifies that every level (including shifted layouts) can be fully connected, that no settlement sits inside an obstacle, and that cost, obstacle blocking and free-existing-road logic work as expected.
+This verifies that every level (including shifted layouts) can be fully connected, budgets cover the calculated minimum, and road cost, connectivity, obstacle blocking, duplicate-road prevention, invalid selections and budget limits behave as expected. It does not replace manual browser testing.
 
 ## Project structure
 
-```
+```text
 road-planner/
 ├── index.html            Page shell, canvas and top buttons
 ├── style.css             Layout and theme
@@ -90,13 +95,13 @@ HTML5, CSS3, vanilla JavaScript, Canvas 2D API, WebAudio API.
 
 All level settings live in the `LEVELS` array in `core.js`:
 
-- `factor`: budget as a multiple of the cheapest possible network
-- `time`: countdown in seconds (0 means no timer)
-- `cap`: whether building beyond the budget is blocked
-- `tries`: number of failed checks allowed (0 means unlimited)
-- `shift` and node `alt` positions: which settlements move
-- `SHIFT_EVERY`: seconds between shifts
+- `factor`: budget as a multiple of the cheapest possible network.
+- `time`: countdown in seconds (0 means no timer).
+- `cap`: whether building beyond the budget is blocked.
+- `tries`: number of failed checks allowed (0 means unlimited).
+- `shift` and node `alt` positions: which settlements move.
+- `SHIFT_EVERY`: seconds between shifts.
 
 ## License
 
-Add your preferred license here.
+No license has been specified yet. Add a license before redistributing the project under explicit reuse terms.
