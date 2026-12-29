@@ -34,6 +34,7 @@ const statNetwork = document.getElementById('stat-network');
 const statOptimal = document.getElementById('stat-optimal');
 const statEfficiency = document.getElementById('stat-efficiency');
 const toolButtons = document.querySelectorAll('.btn-tool');
+const btnCheckNetwork = document.getElementById('btn-check-network');
 const btnClear = document.getElementById('btn-clear');
 
 let activeTool = 'road';
@@ -46,6 +47,9 @@ let cursorPos = null;
 let elapsedSeconds = 0;
 let timerIntervalId = null;
 let shiftStep = 0;
+let failedChecks = 0;
+let maxFailedChecks = null;
+let levelFailed = false;
 
 function showScreen(targetScreen) {
   [screenMenu, screenLevels, screenHowTo, gameContainer].forEach((screen) => {
@@ -92,8 +96,12 @@ function startLevel(levelNumber = 1) {
 
   gameState.setLevel(levelConfig.id);
   gameState.setLevelBudget(
-    levelConfig.budget ?? calculateRecommendedBudget(levelMST.minCost)
+    levelConfig.budget ??
+      calculateRecommendedBudget(levelMST.minCost, levelConfig.budgetMultiplier ?? 1.25)
   );
+  failedChecks = 0;
+  maxFailedChecks = levelConfig.maxFailedChecks ?? null;
+  levelFailed = false;
   updateStats();
 
   if (levelConfig.hasTimer === false) {
@@ -264,6 +272,11 @@ function findRoadNearPoint(sx, sy, threshold = 10) {
 }
 
 function handleCanvasClick(event) {
+  if (levelFailed) {
+    showStatus('Level failed. Clear map or return to menu to retry.', true);
+    return;
+  }
+
   const rect = canvas.getBoundingClientRect();
   const sx = event.clientX - rect.left;
   const sy = event.clientY - rect.top;
@@ -336,9 +349,45 @@ function initControls() {
     });
   });
 
+  if (btnCheckNetwork) {
+    btnCheckNetwork.addEventListener('click', () => {
+      if (levelFailed) return;
+      const network = analyzeNetwork(settlementManager.getAll(), gameState.getRoads());
+      if (network.isFullyConnected) {
+        unlockLevel(gameState.getLevel() + 1);
+        renderLevelGrid();
+        showStatus(`Level ${gameState.getLevel()} Complete! All settlements connected.`);
+        return;
+      }
+
+      failedChecks += 1;
+      if (maxFailedChecks !== null) {
+        if (failedChecks >= maxFailedChecks) {
+          levelFailed = true;
+          showStatus(
+            `Level failed! Maximum ${maxFailedChecks} failed network checks reached.`,
+            true
+          );
+        } else {
+          showStatus(
+            `Network incomplete (${failedChecks}/${maxFailedChecks} failed checks used).`,
+            true
+          );
+        }
+      } else {
+        showStatus(
+          `Network incomplete: ${network.connectedSettlements}/${network.totalSettlements} connected.`,
+          true
+        );
+      }
+    });
+  }
+
   if (btnClear) {
     btnClear.addEventListener('click', () => {
       gameState.clearRoads();
+      failedChecks = 0;
+      levelFailed = false;
       updateStats();
       showStatus('Map cleared');
     });
