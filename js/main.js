@@ -4,6 +4,7 @@ import { GameState, calculateRoadCost } from './gameState.js';
 
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
+const hud = document.getElementById('hud');
 const statusText = document.getElementById('status-text');
 const statBudget = document.getElementById('stat-budget');
 const statExpenditure = document.getElementById('stat-expenditure');
@@ -18,15 +19,22 @@ let settlementManager = null;
 let gameState = null;
 let cursorPos = null;
 
+function showStatus(message, isError = false) {
+  if (statusText) {
+    statusText.textContent = message;
+  }
+  if (hud) {
+    hud.classList.toggle('error', isError);
+  }
+}
+
 function setActiveTool(toolName) {
   activeTool = toolName;
   toolButtons.forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tool === toolName);
   });
 
-  if (statusText) {
-    statusText.textContent = `Tool: ${toolName}`;
-  }
+  showStatus(`Tool: ${toolName}`);
 }
 
 function updateStats() {
@@ -85,37 +93,33 @@ function handleCanvasClick(event) {
 
   if (activeTool === 'road') {
     if (!clickedSettlement) {
+      if (gameState.selectedSettlement) {
+        showStatus('Invalid target: click a settlement to complete the road.', true);
+      } else {
+        showStatus('Tool: road');
+      }
       gameState.clearSelection();
-      if (statusText) statusText.textContent = 'Tool: road';
       return;
     }
 
     if (!gameState.selectedSettlement) {
       gameState.selectSettlement(clickedSettlement);
-      if (statusText) {
-        statusText.textContent = `Selected ${clickedSettlement.label} — click another settlement`;
-      }
+      showStatus(`Selected ${clickedSettlement.label} — click another settlement`);
       return;
     }
 
-    if (gameState.selectedSettlement.id === clickedSettlement.id) {
-      gameState.clearSelection();
-      if (statusText) statusText.textContent = 'Selection cleared';
-      return;
-    }
-
-    const created = gameState.addRoad(
+    const result = gameState.addRoad(
       gameState.selectedSettlement,
       clickedSettlement,
       renderer.cellSize
     );
-    if (created) {
-      if (statusText) {
-        statusText.textContent = `Road built: ${gameState.selectedSettlement.label} ↔ ${clickedSettlement.label} ($${created.cost})`;
-      }
+    if (result.ok) {
+      showStatus(
+        `Road built: ${gameState.selectedSettlement.label} ↔ ${clickedSettlement.label} ($${result.road.cost})`
+      );
       updateStats();
-    } else if (statusText) {
-      statusText.textContent = 'Road already exists';
+    } else {
+      showStatus(result.reason, true);
     }
     gameState.clearSelection();
   } else if (activeTool === 'bulldoze') {
@@ -215,10 +219,9 @@ function initGame() {
         ? calculateRoadCost(selected, hovered, r.cellSize)
         : Math.round(Math.hypot(cursorPos.x - start.x, cursorPos.y - start.y) / 8);
 
-      const isValid =
-        Boolean(hovered) &&
-        hovered.id !== selected.id &&
-        !gameState.hasRoad(selected.id, hovered.id);
+      const isValid = hovered
+        ? gameState.validateRoad(selected, hovered, r.cellSize).valid
+        : false;
 
       r.drawRoadPreview(selected, targetPos, estimatedCost, isValid);
     }

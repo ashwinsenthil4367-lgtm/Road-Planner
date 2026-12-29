@@ -88,6 +88,15 @@ body {
   background-color: var(--success-color);
 }
 
+.hud.error {
+  border-color: var(--danger-color);
+  color: #fecaca;
+}
+
+.hud.error .status-dot {
+  background-color: var(--danger-color);
+}
+
 .game-workspace {
   flex: 1;
   display: grid;

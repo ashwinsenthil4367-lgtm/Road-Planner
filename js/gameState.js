@@ -29,21 +29,47 @@ export class GameState {
     );
   }
 
-  addRoad(fromSettlement, toSettlement, cellSize = 40) {
-    if (!fromSettlement || !toSettlement) return null;
-    if (fromSettlement.id === toSettlement.id) return null;
-    if (this.hasRoad(fromSettlement.id, toSettlement.id)) return null;
+  validateRoad(fromSettlement, toSettlement, cellSize = 40) {
+    if (!fromSettlement || !toSettlement) {
+      return { valid: false, reason: 'Select two valid settlements to build a road.' };
+    }
+    if (fromSettlement.id === toSettlement.id) {
+      return { valid: false, reason: 'Cannot connect a settlement to itself.' };
+    }
+    if (this.hasRoad(fromSettlement.id, toSettlement.id)) {
+      return {
+        valid: false,
+        reason: `A road already exists between ${fromSettlement.label} and ${toSettlement.label}.`,
+      };
+    }
 
     const cost = calculateRoadCost(fromSettlement, toSettlement, cellSize);
+    if (cost > this.budget) {
+      return {
+        valid: false,
+        cost,
+        reason: `Insufficient budget: need $${cost}, have $${this.budget}.`,
+      };
+    }
+
+    return { valid: true, cost };
+  }
+
+  addRoad(fromSettlement, toSettlement, cellSize = 40) {
+    const validation = this.validateRoad(fromSettlement, toSettlement, cellSize);
+    if (!validation.valid) {
+      return { ok: false, reason: validation.reason };
+    }
+
     const road = {
       id: `r-${this.roads.length + 1}`,
       fromId: fromSettlement.id,
       toId: toSettlement.id,
-      cost,
+      cost: validation.cost,
     };
     this.roads.push(road);
-    this.budget -= cost;
-    return road;
+    this.budget -= validation.cost;
+    return { ok: true, road };
   }
 
   removeRoad(roadId) {
