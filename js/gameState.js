@@ -103,6 +103,17 @@ export class GameState {
     return this.budget;
   }
 
+  getRemainingFunds() {
+    return this.budget;
+  }
+
+  setLevelBudget(amount) {
+    this.initialBudget = amount;
+    this.budget = amount;
+    this.roads = [];
+    this.clearSelection();
+  }
+
   getTotalExpenditure() {
     return this.roads.reduce((sum, road) => sum + road.cost, 0);
   }
