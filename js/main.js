@@ -1,16 +1,12 @@
+import { Renderer } from './renderer.js';
+
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
 const statusText = document.getElementById('status-text');
 const toolButtons = document.querySelectorAll('.btn-tool');
 
 let activeTool = 'road';
-
-function resizeCanvas() {
-  if (!canvas || !canvas.parentElement) return;
-  const { clientWidth, clientHeight } = canvas.parentElement;
-  canvas.width = clientWidth;
-  canvas.height = clientHeight;
-}
+let renderer = null;
 
 function setActiveTool(toolName) {
   activeTool = toolName;
@@ -40,10 +36,16 @@ function initGame() {
     return;
   }
 
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
+  renderer = new Renderer(canvas, { cellSize: 40 });
+  renderer.resize();
+  window.addEventListener('resize', () => renderer.resize());
+
   initControls();
   setActiveTool(activeTool);
+
+  renderer.start(() => {
+    // Ready for game entities and settlement rendering
+  });
 }
 
 document.addEventListener('DOMContentLoaded', initGame);
