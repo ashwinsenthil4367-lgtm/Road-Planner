@@ -217,9 +217,14 @@ function updateStats() {
     statNetwork.textContent = network.isFullyConnected ? 'Complete' : 'Incomplete';
   }
   if (network.isFullyConnected) {
-    unlockLevel(gameState.getLevel() + 1);
-    renderLevelGrid();
-    showStatus(`Level ${gameState.getLevel()} Complete! All settlements connected.`);
+    const currentLevel = gameState.getLevel();
+    if (currentLevel === LEVELS.length) {
+      showStatus('Master Planner Complete! You conquered all levels!');
+    } else {
+      unlockLevel(currentLevel + 1);
+      renderLevelGrid();
+      showStatus(`Level ${currentLevel} Complete! All settlements connected.`);
+    }
   }
   if (statOptimal && levelMST) {
     statOptimal.textContent = `$${levelMST.minCost.toLocaleString()}`;
@@ -354,9 +359,14 @@ function initControls() {
       if (levelFailed) return;
       const network = analyzeNetwork(settlementManager.getAll(), gameState.getRoads());
       if (network.isFullyConnected) {
-        unlockLevel(gameState.getLevel() + 1);
-        renderLevelGrid();
-        showStatus(`Level ${gameState.getLevel()} Complete! All settlements connected.`);
+        const currentLevel = gameState.getLevel();
+        if (currentLevel === LEVELS.length) {
+          showStatus('Master Planner Complete! You conquered all levels!');
+        } else {
+          unlockLevel(currentLevel + 1);
+          renderLevelGrid();
+          showStatus(`Level ${currentLevel} Complete! All settlements connected.`);
+        }
         return;
       }
 
