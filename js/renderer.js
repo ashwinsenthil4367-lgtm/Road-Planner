@@ -123,12 +123,22 @@ export class Renderer {
     ctx.restore();
   }
 
-  drawRoad(fromSettlement, toSettlement) {
+  drawRoad(fromSettlement, toSettlement, cost = null) {
     const start = this.gridToScreen(fromSettlement.gx + 0.5, fromSettlement.gy + 0.5);
     const end = this.gridToScreen(toSettlement.gx + 0.5, toSettlement.gy + 0.5);
 
     this.drawLine(start.x, start.y, end.x, end.y, '#475569', 8);
     this.drawLine(start.x, start.y, end.x, end.y, '#94a3b8', 2);
+
+    if (cost !== null) {
+      const midX = (start.x + end.x) / 2;
+      const midY = (start.y + end.y) / 2;
+      this.drawRect(midX - 18, midY - 10, 36, 20, '#0f131a', '#475569', 1);
+      this.drawText(`$${cost}`, midX, midY, {
+        color: '#facc15',
+        font: '600 11px system-ui, sans-serif',
+      });
+    }
   }
 
   drawSettlement(gx, gy, label = '', color = '#38bdf8', isSelected = false) {

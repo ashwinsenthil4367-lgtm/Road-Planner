@@ -5,6 +5,7 @@ import { GameState } from './gameState.js';
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
 const statusText = document.getElementById('status-text');
+const statExpenditure = document.getElementById('stat-expenditure');
 const statRoads = document.getElementById('stat-roads');
 const statConnections = document.getElementById('stat-connections');
 const toolButtons = document.querySelectorAll('.btn-tool');
@@ -28,6 +29,8 @@ function setActiveTool(toolName) {
 
 function updateStats() {
   const roadCount = gameState.getRoads().length;
+  const totalExpenditure = gameState.getTotalExpenditure();
+  if (statExpenditure) statExpenditure.textContent = `$${totalExpenditure.toLocaleString()}`;
   if (statRoads) statRoads.textContent = String(roadCount);
   if (statConnections) statConnections.textContent = String(roadCount);
 }
@@ -60,10 +63,14 @@ function handleCanvasClick(event) {
       return;
     }
 
-    const created = gameState.addRoad(gameState.selectedSettlement, clickedSettlement);
+    const created = gameState.addRoad(
+      gameState.selectedSettlement,
+      clickedSettlement,
+      renderer.cellSize
+    );
     if (created) {
       if (statusText) {
-        statusText.textContent = `Road built: ${gameState.selectedSettlement.label} ↔ ${clickedSettlement.label}`;
+        statusText.textContent = `Road built: ${gameState.selectedSettlement.label} ↔ ${clickedSettlement.label} ($${created.cost})`;
       }
       updateStats();
     } else if (statusText) {
@@ -119,7 +126,7 @@ function initGame() {
       const from = byId.get(road.fromId);
       const to = byId.get(road.toId);
       if (from && to) {
-        r.drawRoad(from, to);
+        r.drawRoad(from, to, road.cost);
       }
     });
 
