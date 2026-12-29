@@ -8,6 +8,7 @@ import {
   calculateNetworkEfficiency,
   calculateRecommendedBudget,
 } from './mst.js';
+import { LEVELS, getLevelById, unlockLevel } from './levels.js';
 
 const gameContainer = document.getElementById('game-container');
 const screenMenu = document.getElementById('screen-menu');
@@ -19,7 +20,7 @@ const btnHowToPlay = document.getElementById('btn-how-to-play');
 const btnLevelsBack = document.getElementById('btn-levels-back');
 const btnHowToBack = document.getElementById('btn-howto-back');
 const btnMenu = document.getElementById('btn-menu');
-const levelCards = document.querySelectorAll('.level-card');
+const levelGrid = document.getElementById('level-grid');
 const canvas = document.getElementById('game-canvas');
 const hud = document.getElementById('hud');
 const statusText = document.getElementById('status-text');
@@ -53,14 +54,48 @@ function showScreen(targetScreen) {
   });
 }
 
+function renderLevelGrid() {
+  if (!levelGrid) return;
+  levelGrid.innerHTML = '';
+
+  LEVELS.forEach((lvl) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `btn level-card${lvl.unlocked ? '' : ' locked'}`;
+    btn.disabled = !lvl.unlocked;
+    btn.innerHTML = `
+      <div class="level-info">
+        <span class="level-num">Level ${lvl.id}: ${lvl.name}</span>
+        <span class="level-desc">${lvl.description}</span>
+      </div>
+      <span class="level-badge">${lvl.unlocked ? 'Unlocked' : 'Locked'}</span>
+    `;
+    if (lvl.unlocked) {
+      btn.addEventListener('click', () => startLevel(lvl.id));
+    }
+    levelGrid.appendChild(btn);
+  });
+}
+
 function startLevel(levelNumber = 1) {
-  gameState.setLevel(levelNumber);
+  const levelConfig = getLevelById(levelNumber);
+  if (!levelConfig.unlocked) return;
+
+  settlementManager = new SettlementManager(levelConfig.settlements);
+  obstacleManager = new ObstacleManager(levelConfig.obstacles);
+  levelMST = calculateKruskalMST(
+    settlementManager.getAll(),
+    renderer.cellSize,
+    obstacleManager
+  );
+
+  gameState.setLevel(levelConfig.id);
   gameState.setLevelBudget(calculateRecommendedBudget(levelMST.minCost));
   updateStats();
   startTimer();
   showScreen(gameContainer);
   renderer.resize();
-  showStatus(`Level ${levelNumber} started`);
+  showStatus(`Level ${levelConfig.id}: ${levelConfig.name}`);
 }
 
 function showStatus(message, isError = false) {
@@ -113,6 +148,10 @@ function updateStats() {
   }
   if (statNetwork) {
     statNetwork.textContent = network.isFullyConnected ? 'Complete' : 'Incomplete';
+  }
+  if (network.isFullyConnected) {
+    unlockLevel(gameState.getLevel() + 1);
+    renderLevelGrid();
   }
   if (statOptimal && levelMST) {
     statOptimal.textContent = `$${levelMST.minCost.toLocaleString()}`;
@@ -263,13 +302,6 @@ function initControls() {
   if (btnMenu) {
     btnMenu.addEventListener('click', () => showScreen(screenMenu));
   }
-
-  levelCards.forEach((card) => {
-    card.addEventListener('click', () => {
-      const level = Number(card.dataset.level) || 1;
-      startLevel(level);
-    });
-  });
 }
 
 function initGame() {
@@ -304,6 +336,7 @@ function initGame() {
   });
 
   initControls();
+  renderLevelGrid();
   setActiveTool(activeTool);
   updateStats();
   startTimer();
