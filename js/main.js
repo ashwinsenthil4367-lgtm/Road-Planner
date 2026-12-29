@@ -14,6 +14,7 @@ import {
   saveLevelProgress,
   applySavedProgress,
 } from './progress.js';
+import { soundEffects } from './audio.js';
 
 const gameContainer = document.getElementById('game-container');
 const screenMenu = document.getElementById('screen-menu');
@@ -220,6 +221,7 @@ function triggerLevelWin(network, totalExpenditure) {
     btnNextLevel.style.display = isFinal ? 'none' : 'block';
   }
 
+  soundEffects.playWin();
   showScreen(screenWin);
 }
 
@@ -491,11 +493,13 @@ function handleCanvasClick(event) {
       obstacleManager
     );
     if (result.ok) {
+      soundEffects.playBuild();
       showStatus(
         `Road built: ${gameState.selectedSettlement.label} ↔ ${clickedSettlement.label} ($${result.road.cost})`
       );
       updateStats();
     } else {
+      soundEffects.playError();
       showStatus(result.reason, true);
     }
     gameState.clearSelection();
@@ -504,10 +508,12 @@ function handleCanvasClick(event) {
     if (road) {
       const removed = gameState.removeRoad(road.id);
       if (removed) {
+        soundEffects.playDemolish();
         updateStats();
         showStatus(`Road demolished (+$${removed.cost} refunded)`);
       }
     } else {
+      soundEffects.playError();
       showStatus('Click a road to demolish');
     }
   } else if (activeTool === 'select') {
@@ -666,6 +672,27 @@ function initGame() {
     };
   });
   canvas.addEventListener('mouseleave', () => {
+    cursorPos = null;
+  });
+  canvas.addEventListener('touchstart', (event) => {
+    if (event.touches.length === 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const touch = event.touches[0];
+    cursorPos = {
+      x: touch.clientX - rect.left,
+      y: touch.clientY - rect.top,
+    };
+  }, { passive: true });
+  canvas.addEventListener('touchmove', (event) => {
+    if (event.touches.length === 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const touch = event.touches[0];
+    cursorPos = {
+      x: touch.clientX - rect.left,
+      y: touch.clientY - rect.top,
+    };
+  }, { passive: true });
+  canvas.addEventListener('touchend', () => {
     cursorPos = null;
   });
 
