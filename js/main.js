@@ -90,9 +90,21 @@ function startLevel(levelNumber = 1) {
   );
 
   gameState.setLevel(levelConfig.id);
-  gameState.setLevelBudget(calculateRecommendedBudget(levelMST.minCost));
+  gameState.setLevelBudget(
+    levelConfig.budget ?? calculateRecommendedBudget(levelMST.minCost)
+  );
   updateStats();
-  startTimer();
+
+  if (levelConfig.hasTimer === false) {
+    if (timerIntervalId !== null) {
+      clearInterval(timerIntervalId);
+      timerIntervalId = null;
+    }
+    if (statTimer) statTimer.textContent = 'No Timer';
+  } else {
+    startTimer();
+  }
+
   showScreen(gameContainer);
   renderer.resize();
   showStatus(`Level ${levelConfig.id}: ${levelConfig.name}`);
@@ -152,6 +164,7 @@ function updateStats() {
   if (network.isFullyConnected) {
     unlockLevel(gameState.getLevel() + 1);
     renderLevelGrid();
+    showStatus(`Level ${gameState.getLevel()} Complete! All settlements connected.`);
   }
   if (statOptimal && levelMST) {
     statOptimal.textContent = `$${levelMST.minCost.toLocaleString()}`;

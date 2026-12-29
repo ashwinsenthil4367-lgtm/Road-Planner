@@ -1,21 +1,19 @@
 export const LEVELS = [
   {
     id: 1,
-    name: 'Valley Crossing',
-    description: 'Connect 5 settlements around a central lake.',
+    name: 'First Roads',
+    description: 'Connect 5 settlements with no obstacles and no timer.',
     unlocked: true,
+    hasTimer: false,
+    budget: 300,
     settlements: [
-      { id: 's1', label: 'A', gx: 3, gy: 3, color: '#38bdf8' },
-      { id: 's2', label: 'B', gx: 9, gy: 4, color: '#22c55e' },
-      { id: 's3', label: 'C', gx: 6, gy: 9, color: '#f59e0b' },
-      { id: 's4', label: 'D', gx: 13, gy: 8, color: '#a855f7' },
-      { id: 's5', label: 'E', gx: 4, gy: 13, color: '#ec4899' },
+      { id: 's1', label: 'A', gx: 3, gy: 4, color: '#38bdf8' },
+      { id: 's2', label: 'B', gx: 8, gy: 3, color: '#22c55e' },
+      { id: 's3', label: 'C', gx: 13, gy: 5, color: '#f59e0b' },
+      { id: 's4', label: 'D', gx: 6, gy: 10, color: '#a855f7' },
+      { id: 's5', label: 'E', gx: 11, gy: 11, color: '#ec4899' },
     ],
-    obstacles: [
-      { id: 'obs-1', type: 'lake', gx: 6.2, gy: 6.2, radius: 1.35 },
-      { id: 'obs-2', type: 'obstacle', gx: 10.5, gy: 6.5, radius: 0.9 },
-      { id: 'obs-3', type: 'lake', gx: 8.5, gy: 11.2, radius: 1.2 },
-    ],
+    obstacles: [],
   },
   {
     id: 2,
