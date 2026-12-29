@@ -13,6 +13,8 @@ const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
 const hud = document.getElementById('hud');
 const statusText = document.getElementById('status-text');
+const statLevel = document.getElementById('stat-level');
+const statTimer = document.getElementById('stat-timer');
 const statBudget = document.getElementById('stat-budget');
 const statExpenditure = document.getElementById('stat-expenditure');
 const statRoads = document.getElementById('stat-roads');
@@ -30,6 +32,8 @@ let obstacleManager = null;
 let gameState = null;
 let levelMST = null;
 let cursorPos = null;
+let elapsedSeconds = 0;
+let timerIntervalId = null;
 
 function showStatus(message, isError = false) {
   if (statusText) {
@@ -49,6 +53,22 @@ function setActiveTool(toolName) {
   showStatus(`Tool: ${toolName}`);
 }
 
+function formatTime(totalSeconds) {
+  const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+  const secs = String(totalSeconds % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function startTimer() {
+  if (timerIntervalId !== null) clearInterval(timerIntervalId);
+  elapsedSeconds = 0;
+  if (statTimer) statTimer.textContent = formatTime(elapsedSeconds);
+  timerIntervalId = setInterval(() => {
+    elapsedSeconds += 1;
+    if (statTimer) statTimer.textContent = formatTime(elapsedSeconds);
+  }, 1000);
+}
+
 function updateStats() {
   const roads = gameState.getRoads();
   const roadCount = roads.length;
@@ -56,6 +76,7 @@ function updateStats() {
   const budget = gameState.getBudget();
   const network = analyzeNetwork(settlementManager.getAll(), roads);
 
+  if (statLevel) statLevel.textContent = String(gameState.getLevel());
   if (statBudget) statBudget.textContent = `$${budget.toLocaleString()}`;
   if (statExpenditure) statExpenditure.textContent = `$${totalExpenditure.toLocaleString()}`;
   if (statRoads) statRoads.textContent = String(roadCount);
@@ -231,6 +252,7 @@ function initGame() {
   initControls();
   setActiveTool(activeTool);
   updateStats();
+  startTimer();
 
   renderer.start((r) => {
     const settlements = settlementManager.getAll();

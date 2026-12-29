@@ -6,11 +6,20 @@ export function calculateRoadCost(fromSettlement, toSettlement, cellSize = 40) {
 }
 
 export class GameState {
-  constructor(initialBudget = 1000) {
+  constructor(initialBudget = 1000, level = 1) {
+    this.level = level;
     this.initialBudget = initialBudget;
     this.budget = initialBudget;
     this.selectedSettlement = null;
     this.roads = [];
+  }
+
+  getLevel() {
+    return this.level;
+  }
+
+  setLevel(level) {
+    this.level = level;
   }
 
   selectSettlement(settlement) {
