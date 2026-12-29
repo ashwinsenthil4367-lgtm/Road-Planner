@@ -123,6 +123,19 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawObstacle(obstacle) {
+    const { x, y } = this.gridToScreen(obstacle.gx, obstacle.gy);
+    const radius = obstacle.radius * this.cellSize;
+
+    if (obstacle.type === 'lake') {
+      this.drawCircle(x, y, radius, 'rgba(2, 132, 199, 0.45)', '#38bdf8', 2);
+      this.drawCircle(x - radius * 0.2, y - radius * 0.2, radius * 0.35, 'rgba(125, 211, 252, 0.2)');
+    } else {
+      this.drawCircle(x, y, radius, '#334155', '#64748b', 2);
+      this.drawCircle(x, y, radius * 0.55, '#475569');
+    }
+  }
+
   drawRoad(fromSettlement, toSettlement, cost = null) {
     const start = this.gridToScreen(fromSettlement.gx + 0.5, fromSettlement.gy + 0.5);
     const end = this.gridToScreen(toSettlement.gx + 0.5, toSettlement.gy + 0.5);

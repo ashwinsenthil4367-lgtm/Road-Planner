@@ -1,6 +1,7 @@
 import { Renderer } from './renderer.js';
 import { SettlementManager } from './settlements.js';
 import { GameState, calculateRoadCost } from './gameState.js';
+import { ObstacleManager } from './obstacles.js';
 
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
@@ -16,6 +17,7 @@ const btnClear = document.getElementById('btn-clear');
 let activeTool = 'road';
 let renderer = null;
 let settlementManager = null;
+let obstacleManager = null;
 let gameState = null;
 let cursorPos = null;
 
@@ -111,7 +113,8 @@ function handleCanvasClick(event) {
     const result = gameState.addRoad(
       gameState.selectedSettlement,
       clickedSettlement,
-      renderer.cellSize
+      renderer.cellSize,
+      obstacleManager
     );
     if (result.ok) {
       showStatus(
@@ -173,6 +176,7 @@ function initGame() {
 
   renderer = new Renderer(canvas, { cellSize: 40 });
   settlementManager = new SettlementManager();
+  obstacleManager = new ObstacleManager();
   gameState = new GameState();
 
   renderer.resize();
@@ -197,6 +201,10 @@ function initGame() {
     const settlements = settlementManager.getAll();
     const byId = new Map(settlements.map((s) => [s.id, s]));
 
+    obstacleManager.getAll().forEach((obs) => {
+      r.drawObstacle(obs);
+    });
+
     gameState.getRoads().forEach((road) => {
       const from = byId.get(road.fromId);
       const to = byId.get(road.toId);
@@ -220,7 +228,7 @@ function initGame() {
         : Math.round(Math.hypot(cursorPos.x - start.x, cursorPos.y - start.y) / 8);
 
       const isValid = hovered
-        ? gameState.validateRoad(selected, hovered, r.cellSize).valid
+        ? gameState.validateRoad(selected, hovered, r.cellSize, obstacleManager).valid
         : false;
 
       r.drawRoadPreview(selected, targetPos, estimatedCost, isValid);

@@ -29,7 +29,7 @@ export class GameState {
     );
   }
 
-  validateRoad(fromSettlement, toSettlement, cellSize = 40) {
+  validateRoad(fromSettlement, toSettlement, cellSize = 40, obstacleManager = null) {
     if (!fromSettlement || !toSettlement) {
       return { valid: false, reason: 'Select two valid settlements to build a road.' };
     }
@@ -41,6 +41,19 @@ export class GameState {
         valid: false,
         reason: `A road already exists between ${fromSettlement.label} and ${toSettlement.label}.`,
       };
+    }
+
+    if (obstacleManager) {
+      const x1 = (fromSettlement.gx + 0.5) * cellSize;
+      const y1 = (fromSettlement.gy + 0.5) * cellSize;
+      const x2 = (toSettlement.gx + 0.5) * cellSize;
+      const y2 = (toSettlement.gy + 0.5) * cellSize;
+      if (obstacleManager.intersectsSegment(x1, y1, x2, y2, cellSize)) {
+        return {
+          valid: false,
+          reason: 'Cannot build road through a lake or obstacle.',
+        };
+      }
     }
 
     const cost = calculateRoadCost(fromSettlement, toSettlement, cellSize);
@@ -55,8 +68,13 @@ export class GameState {
     return { valid: true, cost };
   }
 
-  addRoad(fromSettlement, toSettlement, cellSize = 40) {
-    const validation = this.validateRoad(fromSettlement, toSettlement, cellSize);
+  addRoad(fromSettlement, toSettlement, cellSize = 40, obstacleManager = null) {
+    const validation = this.validateRoad(
+      fromSettlement,
+      toSettlement,
+      cellSize,
+      obstacleManager
+    );
     if (!validation.valid) {
       return { ok: false, reason: validation.reason };
     }
