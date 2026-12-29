@@ -9,6 +9,11 @@ import {
   calculateRecommendedBudget,
 } from './mst.js';
 import { LEVELS, getLevelById, unlockLevel } from './levels.js';
+import {
+  calculateScoreAndStars,
+  saveLevelProgress,
+  applySavedProgress,
+} from './progress.js';
 
 const gameContainer = document.getElementById('game-container');
 const screenMenu = document.getElementById('screen-menu');
@@ -175,17 +180,32 @@ function triggerLevelWin(network, totalExpenditure) {
   renderer.stop();
 
   const currentLevel = gameState.getLevel();
+  const levelConfig = getLevelById(currentLevel);
   const isFinal = currentLevel === LEVELS.length;
   const efficiency = calculateNetworkEfficiency(
     totalExpenditure,
     levelMST.minCost,
     network.isFullyConnected
   );
+  const remainingTime =
+    levelConfig.timeLimit != null ? Math.max(0, levelConfig.timeLimit - elapsedSeconds) : 0;
 
+  const { score, stars } = calculateScoreAndStars({
+    efficiency,
+    remainingBudget: gameState.getBudget(),
+    totalBudget: gameState.initialBudget,
+    remainingTime,
+    timeLimit: levelConfig.timeLimit ?? 0,
+  });
+
+  saveLevelProgress(currentLevel, { score, stars }, isFinal ? null : currentLevel + 1);
   if (!isFinal) {
     unlockLevel(currentLevel + 1);
-    renderLevelGrid();
   }
+  applySavedProgress(LEVELS);
+  renderLevelGrid();
+
+  const starDisplay = '★'.repeat(stars) + '☆'.repeat(3 - stars);
 
   if (winTitle) {
     winTitle.textContent = isFinal ? 'Master Planner Complete!' : `Level ${currentLevel} Complete!`;
@@ -193,8 +213,8 @@ function triggerLevelWin(network, totalExpenditure) {
   if (winMessage) {
     const effText = efficiency !== null ? ` (${efficiency}% efficiency)` : '';
     winMessage.textContent = isFinal
-      ? `You conquered all levels! Total expenditure: $${totalExpenditure}${effText}.`
-      : `All ${network.totalSettlements} settlements connected for $${totalExpenditure}${effText}.`;
+      ? `${starDisplay} | Score: ${score} — You conquered all levels! Total expenditure: $${totalExpenditure}${effText}.`
+      : `${starDisplay} | Score: ${score} — All ${network.totalSettlements} settlements connected for $${totalExpenditure}${effText}.`;
   }
   if (btnNextLevel) {
     btnNextLevel.style.display = isFinal ? 'none' : 'block';
@@ -225,9 +245,12 @@ function renderLevelGrid() {
     btn.type = 'button';
     btn.className = `btn level-card${lvl.unlocked ? '' : ' locked'}`;
     btn.disabled = !lvl.unlocked;
+    const starsText = lvl.bestStars
+      ? ` (${'★'.repeat(lvl.bestStars)}${'☆'.repeat(3 - lvl.bestStars)})`
+      : '';
     btn.innerHTML = `
       <div class="level-info">
-        <span class="level-num">Level ${lvl.id}: ${lvl.name}</span>
+        <span class="level-num">Level ${lvl.id}: ${lvl.name}${starsText}</span>
         <span class="level-desc">${lvl.description}</span>
       </div>
       <span class="level-badge">${lvl.unlocked ? 'Unlocked' : 'Locked'}</span>
@@ -646,6 +669,7 @@ function initGame() {
     cursorPos = null;
   });
 
+  applySavedProgress(LEVELS);
   initControls();
   renderLevelGrid();
   selectHowToTopic('selection');
