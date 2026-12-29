@@ -9,15 +9,79 @@
 <body>
   <div id="game-container" class="game-container">
     <header class="game-header">
-      <h1>Road Planner</h1>
+      <div class="title-group">
+        <h1>Road Planner</h1>
+        <span class="game-subtitle">Network Builder</span>
+      </div>
       <div id="hud" class="hud">
+        <span class="status-dot" aria-hidden="true"></span>
         <span id="status-text">Ready</span>
       </div>
     </header>
 
-    <main id="game-board" class="game-board" aria-label="Game board">
-      <canvas id="game-canvas"></canvas>
-    </main>
+    <div class="game-workspace">
+      <aside class="panel control-panel" aria-label="Control panel">
+        <section class="panel-section">
+          <h2 class="panel-title">Tools</h2>
+          <div class="tool-grid">
+            <button type="button" class="btn btn-tool active" data-tool="road">
+              Build Road
+            </button>
+            <button type="button" class="btn btn-tool" data-tool="select">
+              Select
+            </button>
+            <button type="button" class="btn btn-tool" data-tool="bulldoze">
+              Bulldoze
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="panel-title">Actions</h2>
+          <div class="action-list">
+            <button type="button" id="btn-undo" class="btn btn-secondary">
+              Undo
+            </button>
+            <button type="button" id="btn-clear" class="btn btn-danger">
+              Clear Map
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <main id="game-board" class="game-board" aria-label="Central playing area">
+        <canvas id="game-canvas"></canvas>
+      </main>
+
+      <aside class="panel info-panel" aria-label="Information sections">
+        <section class="panel-section">
+          <h2 class="panel-title">Statistics</h2>
+          <dl class="stats-list">
+            <div class="stat-item">
+              <dt>Budget</dt>
+              <dd id="stat-budget">$1,000</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Roads</dt>
+              <dd id="stat-roads">0</dd>
+            </div>
+            <div class="stat-item">
+              <dt>Connections</dt>
+              <dd id="stat-connections">0</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="panel-title">Guide</h2>
+          <ul class="guide-list">
+            <li>Select <strong>Build Road</strong> to place road segments.</li>
+            <li>Use <strong>Select</strong> to inspect nodes and routes.</li>
+            <li>Use <strong>Bulldoze</strong> to remove existing segments.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
   </div>
 
   <script type="module" src="js/main.js"></script>
