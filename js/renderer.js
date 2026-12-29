@@ -123,9 +123,22 @@ export class Renderer {
     ctx.restore();
   }
 
-  drawSettlement(gx, gy, label = '', color = '#38bdf8') {
+  drawRoad(fromSettlement, toSettlement) {
+    const start = this.gridToScreen(fromSettlement.gx + 0.5, fromSettlement.gy + 0.5);
+    const end = this.gridToScreen(toSettlement.gx + 0.5, toSettlement.gy + 0.5);
+
+    this.drawLine(start.x, start.y, end.x, end.y, '#475569', 8);
+    this.drawLine(start.x, start.y, end.x, end.y, '#94a3b8', 2);
+  }
+
+  drawSettlement(gx, gy, label = '', color = '#38bdf8', isSelected = false) {
     const { x, y } = this.gridToScreen(gx + 0.5, gy + 0.5);
     const radius = Math.max(10, this.cellSize * 0.32);
+
+    if (isSelected) {
+      this.drawCircle(x, y, radius + 5, null, '#facc15', 2.5);
+    }
+
     this.drawCircle(x, y, radius, color, '#0f131a', 2);
     if (label) {
       this.drawText(label, x, y, {
