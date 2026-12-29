@@ -3,6 +3,11 @@ import { SettlementManager } from './settlements.js';
 import { GameState, calculateRoadCost } from './gameState.js';
 import { ObstacleManager } from './obstacles.js';
 import { analyzeNetwork } from './network.js';
+import {
+  calculateKruskalMST,
+  calculateNetworkEfficiency,
+  calculateRecommendedBudget,
+} from './mst.js';
 
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
@@ -13,6 +18,8 @@ const statExpenditure = document.getElementById('stat-expenditure');
 const statRoads = document.getElementById('stat-roads');
 const statConnections = document.getElementById('stat-connections');
 const statNetwork = document.getElementById('stat-network');
+const statOptimal = document.getElementById('stat-optimal');
+const statEfficiency = document.getElementById('stat-efficiency');
 const toolButtons = document.querySelectorAll('.btn-tool');
 const btnClear = document.getElementById('btn-clear');
 
@@ -21,6 +28,7 @@ let renderer = null;
 let settlementManager = null;
 let obstacleManager = null;
 let gameState = null;
+let levelMST = null;
 let cursorPos = null;
 
 function showStatus(message, isError = false) {
@@ -56,6 +64,17 @@ function updateStats() {
   }
   if (statNetwork) {
     statNetwork.textContent = network.isFullyConnected ? 'Complete' : 'Incomplete';
+  }
+  if (statOptimal && levelMST) {
+    statOptimal.textContent = `$${levelMST.minCost.toLocaleString()}`;
+  }
+  if (statEfficiency && levelMST) {
+    const efficiency = calculateNetworkEfficiency(
+      totalExpenditure,
+      levelMST.minCost,
+      network.isFullyConnected
+    );
+    statEfficiency.textContent = efficiency !== null ? `${efficiency}%` : '—';
   }
 }
 
@@ -187,7 +206,13 @@ function initGame() {
   renderer = new Renderer(canvas, { cellSize: 40 });
   settlementManager = new SettlementManager();
   obstacleManager = new ObstacleManager();
-  gameState = new GameState();
+  levelMST = calculateKruskalMST(
+    settlementManager.getAll(),
+    renderer.cellSize,
+    obstacleManager
+  );
+  const recommendedBudget = calculateRecommendedBudget(levelMST.minCost);
+  gameState = new GameState(recommendedBudget);
 
   renderer.resize();
   window.addEventListener('resize', () => renderer.resize());
