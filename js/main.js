@@ -19,6 +19,10 @@ const btnLevelSelect = document.getElementById('btn-level-select');
 const btnHowToPlay = document.getElementById('btn-how-to-play');
 const btnLevelsBack = document.getElementById('btn-levels-back');
 const btnHowToBack = document.getElementById('btn-howto-back');
+const howtoTabs = document.querySelectorAll('.howto-tab');
+const howtoVisual = document.getElementById('howto-visual');
+const howtoTopicTitle = document.getElementById('howto-topic-title');
+const howtoTopicText = document.getElementById('howto-topic-text');
 const btnMenu = document.getElementById('btn-menu');
 const levelGrid = document.getElementById('level-grid');
 const canvas = document.getElementById('game-canvas');
@@ -50,6 +54,94 @@ let shiftStep = 0;
 let failedChecks = 0;
 let maxFailedChecks = null;
 let levelFailed = false;
+
+const HOWTO_TOPICS = {
+  selection: {
+    title: 'Settlement Selection',
+    text: 'Click any circular settlement to select it. A yellow ring highlights your starting point so you can see where your next road begins.',
+    visual: `
+      <svg width="180" height="56" viewBox="0 0 180 56">
+        <circle cx="50" cy="28" r="18" fill="none" stroke="#facc15" stroke-width="3" />
+        <circle cx="50" cy="28" r="13" fill="#38bdf8" />
+        <text x="50" y="32" text-anchor="middle" fill="#0f131a" font-size="12" font-weight="700">A</text>
+        <circle cx="130" cy="28" r="13" fill="#22c55e" />
+        <text x="130" y="32" text-anchor="middle" fill="#0f131a" font-size="12" font-weight="700">B</text>
+      </svg>
+    `,
+  },
+  building: {
+    title: 'Road Construction',
+    text: 'With Build Road active, move your cursor to another settlement. A green dashed preview means the road is valid; click to build it.',
+    visual: `
+      <svg width="180" height="56" viewBox="0 0 180 56">
+        <line x1="50" y1="28" x2="130" y2="28" stroke="#22c55e" stroke-width="4" stroke-dasharray="6 4" />
+        <circle cx="50" cy="28" r="13" fill="#38bdf8" />
+        <text x="50" y="32" text-anchor="middle" fill="#0f131a" font-size="12" font-weight="700">A</text>
+        <circle cx="130" cy="28" r="13" fill="#22c55e" />
+        <text x="130" y="32" text-anchor="middle" fill="#0f131a" font-size="12" font-weight="700">B</text>
+      </svg>
+    `,
+  },
+  demolition: {
+    title: 'Demolition & Refunds',
+    text: 'Select Bulldoze and click any existing road to remove it. You receive 100% of its construction cost back into your remaining funds.',
+    visual: `
+      <svg width="180" height="56" viewBox="0 0 180 56">
+        <line x1="40" y1="28" x2="140" y2="28" stroke="#ef4444" stroke-width="4" stroke-dasharray="4 4" />
+        <rect x="66" y="16" width="48" height="22" rx="4" fill="#0f131a" stroke="#22c55e" />
+        <text x="90" y="31" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="700">+$25</text>
+      </svg>
+    `,
+  },
+  costs: {
+    title: 'Construction Costs',
+    text: 'Longer roads cost more! Road cost equals the distance divided by 8 (rounded). Watch your Remaining Funds in the right panel.',
+    visual: `
+      <svg width="180" height="56" viewBox="0 0 180 56">
+        <line x1="40" y1="28" x2="140" y2="28" stroke="#94a3b8" stroke-width="4" />
+        <rect x="70" y="17" width="40" height="22" rx="4" fill="#0f131a" stroke="#475569" />
+        <text x="90" y="32" text-anchor="middle" fill="#facc15" font-size="11" font-weight="700">$30</text>
+      </svg>
+    `,
+  },
+  obstacles: {
+    title: 'Lakes & Obstacles',
+    text: 'Roads cannot pass through blue lakes or rocky obstacles. If a preview turns red, choose a different route around the obstacle.',
+    visual: `
+      <svg width="180" height="56" viewBox="0 0 180 56">
+        <line x1="35" y1="28" x2="145" y2="28" stroke="#ef4444" stroke-width="4" stroke-dasharray="5 4" />
+        <circle cx="90" cy="28" r="16" fill="rgba(2,132,199,0.55)" stroke="#38bdf8" stroke-width="2" />
+        <circle cx="35" cy="28" r="11" fill="#38bdf8" />
+        <circle cx="145" cy="28" r="11" fill="#22c55e" />
+      </svg>
+    `,
+  },
+  winning: {
+    title: 'Winning Conditions',
+    text: 'Connect every settlement into one network before time runs out or you exceed your budget. Try to match the Optimal Cost!',
+    visual: `
+      <svg width="180" height="56" viewBox="0 0 180 56">
+        <line x1="40" y1="28" x2="90" y2="28" stroke="#22c55e" stroke-width="4" />
+        <line x1="90" y1="28" x2="140" y2="28" stroke="#22c55e" stroke-width="4" />
+        <circle cx="40" cy="28" r="10" fill="#38bdf8" />
+        <circle cx="90" cy="28" r="10" fill="#22c55e" />
+        <circle cx="140" cy="28" r="10" fill="#f59e0b" />
+      </svg>
+    `,
+  },
+};
+
+function selectHowToTopic(topicKey) {
+  const topic = HOWTO_TOPICS[topicKey];
+  if (!topic) return;
+
+  howtoTabs.forEach((tab) => {
+    tab.classList.toggle('active', tab.dataset.topic === topicKey);
+  });
+  if (howtoVisual) howtoVisual.innerHTML = topic.visual;
+  if (howtoTopicTitle) howtoTopicTitle.textContent = topic.title;
+  if (howtoTopicText) howtoTopicText.textContent = topic.text;
+}
 
 function showScreen(targetScreen) {
   [screenMenu, screenLevels, screenHowTo, gameContainer].forEach((screen) => {
@@ -418,6 +510,13 @@ function initControls() {
   if (btnHowToBack) {
     btnHowToBack.addEventListener('click', () => showScreen(screenMenu));
   }
+  howtoTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (tab.dataset.topic) {
+        selectHowToTopic(tab.dataset.topic);
+      }
+    });
+  });
   if (btnMenu) {
     btnMenu.addEventListener('click', () => showScreen(screenMenu));
   }
@@ -456,6 +555,7 @@ function initGame() {
 
   initControls();
   renderLevelGrid();
+  selectHowToTopic('selection');
   setActiveTool(activeTool);
   updateStats();
   startTimer();

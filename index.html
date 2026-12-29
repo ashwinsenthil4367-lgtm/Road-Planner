@@ -33,17 +33,24 @@
   </section>
 
   <section id="screen-howto" class="screen menu-screen" aria-label="How to Play">
-    <div class="menu-card">
+    <div class="menu-card howto-card">
       <div class="menu-header">
         <h2>How to Play</h2>
-        <p class="menu-subtitle">Build an efficient road network</p>
+        <p class="menu-subtitle">Interactive Beginner's Guide</p>
       </div>
-      <ul class="howto-list">
-        <li><strong>Connect Settlements:</strong> Select <em>Build Road</em> and click two settlements to connect them.</li>
-        <li><strong>Avoid Obstacles:</strong> Roads cannot pass through lakes or rocky terrain.</li>
-        <li><strong>Manage Budget:</strong> Stay within your remaining funds; demolish roads for a full refund.</li>
-        <li><strong>Optimize:</strong> Connect every settlement as close to the Optimal Cost as possible.</li>
-      </ul>
+      <div class="howto-tabs" role="tablist" aria-label="Gameplay topics">
+        <button type="button" class="btn howto-tab active" data-topic="selection">Selection</button>
+        <button type="button" class="btn howto-tab" data-topic="building">Roads</button>
+        <button type="button" class="btn howto-tab" data-topic="demolition">Demolition</button>
+        <button type="button" class="btn howto-tab" data-topic="costs">Costs</button>
+        <button type="button" class="btn howto-tab" data-topic="obstacles">Obstacles</button>
+        <button type="button" class="btn howto-tab" data-topic="winning">Winning</button>
+      </div>
+      <div id="howto-viewer" class="howto-viewer">
+        <div id="howto-visual" class="howto-visual" aria-hidden="true"></div>
+        <h3 id="howto-topic-title" class="howto-topic-title"></h3>
+        <p id="howto-topic-text" class="howto-topic-text"></p>
+      </div>
       <button type="button" id="btn-howto-back" class="btn btn-secondary">Back to Menu</button>
     </div>
   </section>
