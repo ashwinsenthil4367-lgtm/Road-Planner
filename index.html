@@ -55,6 +55,35 @@
     </div>
   </section>
 
+  <section id="screen-win" class="screen menu-screen" aria-label="Level Complete">
+    <div class="menu-card">
+      <div class="menu-header">
+        <h2 id="win-title">Level Complete!</h2>
+        <p class="menu-subtitle">Network Connected</p>
+      </div>
+      <p id="win-message" class="howto-topic-text"></p>
+      <div class="menu-buttons">
+        <button type="button" id="btn-next-level" class="btn btn-primary">Next Level</button>
+        <button type="button" id="btn-win-replay" class="btn btn-menu">Replay Level</button>
+        <button type="button" id="btn-win-menu" class="btn btn-secondary">Main Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-gameover" class="screen menu-screen" aria-label="Game Over">
+    <div class="menu-card">
+      <div class="menu-header">
+        <h2>Game Over</h2>
+        <p class="menu-subtitle">Level Failed</p>
+      </div>
+      <p id="gameover-message" class="howto-topic-text"></p>
+      <div class="menu-buttons">
+        <button type="button" id="btn-gameover-retry" class="btn btn-primary">Retry Level</button>
+        <button type="button" id="btn-gameover-menu" class="btn btn-secondary">Main Menu</button>
+      </div>
+    </div>
+  </section>
+
   <div id="game-container" class="screen game-container">
     <header class="game-header">
       <div class="title-group">

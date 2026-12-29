@@ -14,6 +14,16 @@ const gameContainer = document.getElementById('game-container');
 const screenMenu = document.getElementById('screen-menu');
 const screenLevels = document.getElementById('screen-levels');
 const screenHowTo = document.getElementById('screen-howto');
+const screenWin = document.getElementById('screen-win');
+const screenGameOver = document.getElementById('screen-gameover');
+const winTitle = document.getElementById('win-title');
+const winMessage = document.getElementById('win-message');
+const gameoverMessage = document.getElementById('gameover-message');
+const btnNextLevel = document.getElementById('btn-next-level');
+const btnWinReplay = document.getElementById('btn-win-replay');
+const btnWinMenu = document.getElementById('btn-win-menu');
+const btnGameOverRetry = document.getElementById('btn-gameover-retry');
+const btnGameOverMenu = document.getElementById('btn-gameover-menu');
 const btnStartGame = document.getElementById('btn-start-game');
 const btnLevelSelect = document.getElementById('btn-level-select');
 const btnHowToPlay = document.getElementById('btn-how-to-play');
@@ -148,11 +158,62 @@ function selectHowToTopic(topicKey) {
 }
 
 function showScreen(targetScreen) {
-  [screenMenu, screenLevels, screenHowTo, gameContainer].forEach((screen) => {
-    if (screen) {
-      screen.classList.toggle('active', screen === targetScreen);
+  [screenMenu, screenLevels, screenHowTo, screenWin, screenGameOver, gameContainer].forEach(
+    (screen) => {
+      if (screen) {
+        screen.classList.toggle('active', screen === targetScreen);
+      }
     }
-  });
+  );
+}
+
+function triggerLevelWin(network, totalExpenditure) {
+  if (timerIntervalId !== null) {
+    clearInterval(timerIntervalId);
+    timerIntervalId = null;
+  }
+  renderer.stop();
+
+  const currentLevel = gameState.getLevel();
+  const isFinal = currentLevel === LEVELS.length;
+  const efficiency = calculateNetworkEfficiency(
+    totalExpenditure,
+    levelMST.minCost,
+    network.isFullyConnected
+  );
+
+  if (!isFinal) {
+    unlockLevel(currentLevel + 1);
+    renderLevelGrid();
+  }
+
+  if (winTitle) {
+    winTitle.textContent = isFinal ? 'Master Planner Complete!' : `Level ${currentLevel} Complete!`;
+  }
+  if (winMessage) {
+    const effText = efficiency !== null ? ` (${efficiency}% efficiency)` : '';
+    winMessage.textContent = isFinal
+      ? `You conquered all levels! Total expenditure: $${totalExpenditure}${effText}.`
+      : `All ${network.totalSettlements} settlements connected for $${totalExpenditure}${effText}.`;
+  }
+  if (btnNextLevel) {
+    btnNextLevel.style.display = isFinal ? 'none' : 'block';
+  }
+
+  showScreen(screenWin);
+}
+
+function triggerGameOver(reason) {
+  levelFailed = true;
+  if (timerIntervalId !== null) {
+    clearInterval(timerIntervalId);
+    timerIntervalId = null;
+  }
+  renderer.stop();
+  if (gameoverMessage) {
+    gameoverMessage.textContent = reason;
+  }
+  showScreen(screenGameOver);
 }
 
 function renderLevelGrid() {
@@ -289,9 +350,7 @@ function startTimer(levelConfig = null) {
       const remaining = Math.max(0, timeLimit - elapsedSeconds);
       if (statTimer) statTimer.textContent = formatTime(remaining);
       if (remaining === 0) {
-        clearInterval(timerIntervalId);
-        timerIntervalId = null;
-        showStatus("Time's up! Try again.", true);
+        triggerGameOver("Time's up! You ran out of time before connecting all settlements.");
       }
     } else if (statTimer) {
       statTimer.textContent = formatTime(elapsedSeconds);
@@ -317,14 +376,7 @@ function updateStats() {
     statNetwork.textContent = network.isFullyConnected ? 'Complete' : 'Incomplete';
   }
   if (network.isFullyConnected) {
-    const currentLevel = gameState.getLevel();
-    if (currentLevel === LEVELS.length) {
-      showStatus('Master Planner Complete! You conquered all levels!');
-    } else {
-      unlockLevel(currentLevel + 1);
-      renderLevelGrid();
-      showStatus(`Level ${currentLevel} Complete! All settlements connected.`);
-    }
+    triggerLevelWin(network, totalExpenditure);
   }
   if (statOptimal && levelMST) {
     statOptimal.textContent = `$${levelMST.minCost.toLocaleString()}`;
@@ -430,19 +482,17 @@ function handleCanvasClick(event) {
       const removed = gameState.removeRoad(road.id);
       if (removed) {
         updateStats();
-        if (statusText) {
-          statusText.textContent = `Road demolished (+$${removed.cost} refunded)`;
-        }
+        showStatus(`Road demolished (+$${removed.cost} refunded)`);
       }
-    } else if (statusText) {
-      statusText.textContent = 'Click a road to demolish';
+    } else {
+      showStatus('Click a road to demolish');
     }
   } else if (activeTool === 'select') {
     const road = findRoadNearPoint(sx, sy);
-    if (road && statusText) {
-      statusText.textContent = `Selected road (Cost: $${road.cost})`;
-    } else if (clickedSettlement && statusText) {
-      statusText.textContent = `Selected settlement ${clickedSettlement.label}`;
+    if (road) {
+      showStatus(`Selected road (Cost: $${road.cost})`);
+    } else if (clickedSettlement) {
+      showStatus(`Selected settlement ${clickedSettlement.label}`);
     }
   }
 }
@@ -463,25 +513,14 @@ function initControls() {
       if (levelFailed) return;
       const network = analyzeNetwork(settlementManager.getAll(), gameState.getRoads());
       if (network.isFullyConnected) {
-        const currentLevel = gameState.getLevel();
-        if (currentLevel === LEVELS.length) {
-          showStatus('Master Planner Complete! You conquered all levels!');
-        } else {
-          unlockLevel(currentLevel + 1);
-          renderLevelGrid();
-          showStatus(`Level ${currentLevel} Complete! All settlements connected.`);
-        }
+        triggerLevelWin(network, gameState.getTotalExpenditure());
         return;
       }
 
       failedChecks += 1;
       if (maxFailedChecks !== null) {
         if (failedChecks >= maxFailedChecks) {
-          levelFailed = true;
-          showStatus(
-            `Level failed! Maximum ${maxFailedChecks} failed network checks reached.`,
-            true
-          );
+          triggerGameOver(`Maximum ${maxFailedChecks} failed network checks reached.`);
         } else {
           showStatus(
             `Network incomplete (${failedChecks}/${maxFailedChecks} failed checks used).`,
@@ -542,14 +581,12 @@ function initControls() {
       }
     });
   }
-
   if (btnRestart) {
     btnRestart.addEventListener('click', () => {
       startLevel(gameState.getLevel());
       showStatus(`Level ${gameState.getLevel()} restarted`);
     });
   }
-
   if (btnMenu) {
     btnMenu.addEventListener('click', () => {
       isPaused = true;
@@ -557,6 +594,24 @@ function initControls() {
       if (btnPause) btnPause.textContent = 'Resume';
       showScreen(screenMenu);
     });
+  }
+  if (btnNextLevel) {
+    btnNextLevel.addEventListener('click', () => {
+      const next = Math.min(LEVELS.length, gameState.getLevel() + 1);
+      startLevel(next);
+    });
+  }
+  if (btnWinReplay) {
+    btnWinReplay.addEventListener('click', () => startLevel(gameState.getLevel()));
+  }
+  if (btnWinMenu) {
+    btnWinMenu.addEventListener('click', () => showScreen(screenMenu));
+  }
+  if (btnGameOverRetry) {
+    btnGameOverRetry.addEventListener('click', () => startLevel(gameState.getLevel()));
+  }
+  if (btnGameOverMenu) {
+    btnGameOverMenu.addEventListener('click', () => showScreen(screenMenu));
   }
 }
 
@@ -596,7 +651,6 @@ function initGame() {
   selectHowToTopic('selection');
   setActiveTool(activeTool);
   updateStats();
-  startTimer();
 
   renderSceneCallback = (r) => {
     const settlements = settlementManager.getAll();
