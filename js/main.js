@@ -1,6 +1,6 @@
 import { Renderer } from './renderer.js';
 import { SettlementManager } from './settlements.js';
-import { GameState } from './gameState.js';
+import { GameState, calculateRoadCost } from './gameState.js';
 
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
@@ -16,6 +16,7 @@ let activeTool = 'road';
 let renderer = null;
 let settlementManager = null;
 let gameState = null;
+let cursorPos = null;
 
 function setActiveTool(toolName) {
   activeTool = toolName;
@@ -173,6 +174,16 @@ function initGame() {
   renderer.resize();
   window.addEventListener('resize', () => renderer.resize());
   canvas.addEventListener('click', handleCanvasClick);
+  canvas.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    cursorPos = {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+    };
+  });
+  canvas.addEventListener('mouseleave', () => {
+    cursorPos = null;
+  });
 
   initControls();
   setActiveTool(activeTool);
@@ -189,6 +200,28 @@ function initGame() {
         r.drawRoad(from, to, road.cost);
       }
     });
+
+    if (activeTool === 'road' && gameState.selectedSettlement && cursorPos) {
+      const selected = gameState.selectedSettlement;
+      const { gx, gy } = r.screenToGrid(cursorPos.x, cursorPos.y);
+      const hovered = settlementManager.getAt(gx, gy);
+
+      const start = r.gridToScreen(selected.gx + 0.5, selected.gy + 0.5);
+      const targetPos = hovered
+        ? r.gridToScreen(hovered.gx + 0.5, hovered.gy + 0.5)
+        : cursorPos;
+
+      const estimatedCost = hovered
+        ? calculateRoadCost(selected, hovered, r.cellSize)
+        : Math.round(Math.hypot(cursorPos.x - start.x, cursorPos.y - start.y) / 8);
+
+      const isValid =
+        Boolean(hovered) &&
+        hovered.id !== selected.id &&
+        !gameState.hasRoad(selected.id, hovered.id);
+
+      r.drawRoadPreview(selected, targetPos, estimatedCost, isValid);
+    }
 
     settlements.forEach((settlement) => {
       const isSelected = gameState.selectedSettlement?.id === settlement.id;

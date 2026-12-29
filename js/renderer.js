@@ -141,6 +141,33 @@ export class Renderer {
     }
   }
 
+  drawRoadPreview(fromSettlement, targetPos, cost, isValid) {
+    const start = this.gridToScreen(fromSettlement.gx + 0.5, fromSettlement.gy + 0.5);
+    const color = isValid ? '#22c55e' : '#ef4444';
+
+    const { ctx } = this;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(targetPos.x, targetPos.y);
+    ctx.stroke();
+    ctx.restore();
+
+    if (cost !== null) {
+      const midX = (start.x + targetPos.x) / 2;
+      const midY = (start.y + targetPos.y) / 2;
+      this.drawRect(midX - 20, midY - 10, 40, 20, '#0f131a', color, 1);
+      this.drawText(`$${cost}`, midX, midY, {
+        color,
+        font: '600 11px system-ui, sans-serif',
+      });
+    }
+  }
+
   drawSettlement(gx, gy, label = '', color = '#38bdf8', isSelected = false) {
     const { x, y } = this.gridToScreen(gx + 0.5, gy + 0.5);
     const radius = Math.max(10, this.cellSize * 0.32);
