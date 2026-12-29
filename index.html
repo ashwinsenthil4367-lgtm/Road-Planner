@@ -7,15 +7,72 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="game-container" class="game-container">
+  <section id="screen-menu" class="screen menu-screen active" aria-label="Main Menu">
+    <div class="menu-card">
+      <div class="menu-header">
+        <h1>Road Planner</h1>
+        <p class="menu-subtitle">Network Builder</p>
+      </div>
+      <div class="menu-buttons">
+        <button type="button" id="btn-start-game" class="btn btn-primary">Start Game</button>
+        <button type="button" id="btn-level-select" class="btn btn-menu">Level Selection</button>
+        <button type="button" id="btn-how-to-play" class="btn btn-menu">How to Play</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-levels" class="screen menu-screen" aria-label="Level Selection">
+    <div class="menu-card">
+      <div class="menu-header">
+        <h2>Select Level</h2>
+        <p class="menu-subtitle">Choose a network challenge</p>
+      </div>
+      <div class="level-grid">
+        <button type="button" class="btn level-card" data-level="1">
+          <span class="level-num">Level 1</span>
+          <span class="level-desc">Valley Crossing</span>
+        </button>
+        <button type="button" class="btn level-card" data-level="2">
+          <span class="level-num">Level 2</span>
+          <span class="level-desc">Twin Lakes</span>
+        </button>
+        <button type="button" class="btn level-card" data-level="3">
+          <span class="level-num">Level 3</span>
+          <span class="level-desc">Highland Pass</span>
+        </button>
+      </div>
+      <button type="button" id="btn-levels-back" class="btn btn-secondary">Back to Menu</button>
+    </div>
+  </section>
+
+  <section id="screen-howto" class="screen menu-screen" aria-label="How to Play">
+    <div class="menu-card">
+      <div class="menu-header">
+        <h2>How to Play</h2>
+        <p class="menu-subtitle">Build an efficient road network</p>
+      </div>
+      <ul class="howto-list">
+        <li><strong>Connect Settlements:</strong> Select <em>Build Road</em> and click two settlements to connect them.</li>
+        <li><strong>Avoid Obstacles:</strong> Roads cannot pass through lakes or rocky terrain.</li>
+        <li><strong>Manage Budget:</strong> Stay within your remaining funds; demolish roads for a full refund.</li>
+        <li><strong>Optimize:</strong> Connect every settlement as close to the Optimal Cost as possible.</li>
+      </ul>
+      <button type="button" id="btn-howto-back" class="btn btn-secondary">Back to Menu</button>
+    </div>
+  </section>
+
+  <div id="game-container" class="screen game-container">
     <header class="game-header">
       <div class="title-group">
         <h1>Road Planner</h1>
         <span class="game-subtitle">Network Builder</span>
       </div>
-      <div id="hud" class="hud">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="status-text">Ready</span>
+      <div class="header-actions">
+        <div id="hud" class="hud">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Ready</span>
+        </div>
+        <button type="button" id="btn-menu" class="btn btn-secondary btn-sm">Menu</button>
       </div>
     </header>
 

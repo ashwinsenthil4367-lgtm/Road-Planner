@@ -10,6 +10,16 @@ import {
 } from './mst.js';
 
 const gameContainer = document.getElementById('game-container');
+const screenMenu = document.getElementById('screen-menu');
+const screenLevels = document.getElementById('screen-levels');
+const screenHowTo = document.getElementById('screen-howto');
+const btnStartGame = document.getElementById('btn-start-game');
+const btnLevelSelect = document.getElementById('btn-level-select');
+const btnHowToPlay = document.getElementById('btn-how-to-play');
+const btnLevelsBack = document.getElementById('btn-levels-back');
+const btnHowToBack = document.getElementById('btn-howto-back');
+const btnMenu = document.getElementById('btn-menu');
+const levelCards = document.querySelectorAll('.level-card');
 const canvas = document.getElementById('game-canvas');
 const hud = document.getElementById('hud');
 const statusText = document.getElementById('status-text');
@@ -34,6 +44,24 @@ let levelMST = null;
 let cursorPos = null;
 let elapsedSeconds = 0;
 let timerIntervalId = null;
+
+function showScreen(targetScreen) {
+  [screenMenu, screenLevels, screenHowTo, gameContainer].forEach((screen) => {
+    if (screen) {
+      screen.classList.toggle('active', screen === targetScreen);
+    }
+  });
+}
+
+function startLevel(levelNumber = 1) {
+  gameState.setLevel(levelNumber);
+  gameState.setLevelBudget(calculateRecommendedBudget(levelMST.minCost));
+  updateStats();
+  startTimer();
+  showScreen(gameContainer);
+  renderer.resize();
+  showStatus(`Level ${levelNumber} started`);
+}
 
 function showStatus(message, isError = false) {
   if (statusText) {
@@ -213,9 +241,35 @@ function initControls() {
     btnClear.addEventListener('click', () => {
       gameState.clearRoads();
       updateStats();
-      if (statusText) statusText.textContent = 'Map cleared';
+      showStatus('Map cleared');
     });
   }
+
+  if (btnStartGame) {
+    btnStartGame.addEventListener('click', () => startLevel(1));
+  }
+  if (btnLevelSelect) {
+    btnLevelSelect.addEventListener('click', () => showScreen(screenLevels));
+  }
+  if (btnHowToPlay) {
+    btnHowToPlay.addEventListener('click', () => showScreen(screenHowTo));
+  }
+  if (btnLevelsBack) {
+    btnLevelsBack.addEventListener('click', () => showScreen(screenMenu));
+  }
+  if (btnHowToBack) {
+    btnHowToBack.addEventListener('click', () => showScreen(screenMenu));
+  }
+  if (btnMenu) {
+    btnMenu.addEventListener('click', () => showScreen(screenMenu));
+  }
+
+  levelCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const level = Number(card.dataset.level) || 1;
+      startLevel(level);
+    });
+  });
 }
 
 function initGame() {
