@@ -1,4 +1,5 @@
 import { Renderer } from './renderer.js';
+import { SettlementManager } from './settlements.js';
 
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
@@ -7,6 +8,7 @@ const toolButtons = document.querySelectorAll('.btn-tool');
 
 let activeTool = 'road';
 let renderer = null;
+let settlementManager = null;
 
 function setActiveTool(toolName) {
   activeTool = toolName;
@@ -37,14 +39,17 @@ function initGame() {
   }
 
   renderer = new Renderer(canvas, { cellSize: 40 });
+  settlementManager = new SettlementManager();
   renderer.resize();
   window.addEventListener('resize', () => renderer.resize());
 
   initControls();
   setActiveTool(activeTool);
 
-  renderer.start(() => {
-    // Ready for game entities and settlement rendering
+  renderer.start((r) => {
+    settlementManager.getAll().forEach((settlement) => {
+      r.drawSettlement(settlement.gx, settlement.gy, settlement.label, settlement.color);
+    });
   });
 }
 

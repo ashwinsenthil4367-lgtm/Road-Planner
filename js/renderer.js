@@ -123,14 +123,14 @@ export class Renderer {
     ctx.restore();
   }
 
-  drawSettlement(gx, gy, label = '') {
+  drawSettlement(gx, gy, label = '', color = '#38bdf8') {
     const { x, y } = this.gridToScreen(gx + 0.5, gy + 0.5);
-    const radius = Math.max(8, this.cellSize * 0.3);
-    this.drawCircle(x, y, radius, '#38bdf8', '#0f131a', 2);
+    const radius = Math.max(10, this.cellSize * 0.32);
+    this.drawCircle(x, y, radius, color, '#0f131a', 2);
     if (label) {
-      this.drawText(label, x, y - radius - 10, {
-        color: '#e6ebf5',
-        font: '600 11px system-ui, sans-serif',
+      this.drawText(label, x, y, {
+        color: '#0f131a',
+        font: '700 12px system-ui, sans-serif',
       });
     }
   }
