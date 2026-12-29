@@ -24,6 +24,8 @@ const howtoVisual = document.getElementById('howto-visual');
 const howtoTopicTitle = document.getElementById('howto-topic-title');
 const howtoTopicText = document.getElementById('howto-topic-text');
 const btnMenu = document.getElementById('btn-menu');
+const btnPause = document.getElementById('btn-pause');
+const btnRestart = document.getElementById('btn-restart');
 const levelGrid = document.getElementById('level-grid');
 const canvas = document.getElementById('game-canvas');
 const hud = document.getElementById('hud');
@@ -54,6 +56,8 @@ let shiftStep = 0;
 let failedChecks = 0;
 let maxFailedChecks = null;
 let levelFailed = false;
+let isPaused = false;
+let renderSceneCallback = null;
 
 const HOWTO_TOPICS = {
   selection: {
@@ -194,6 +198,9 @@ function startLevel(levelNumber = 1) {
   failedChecks = 0;
   maxFailedChecks = levelConfig.maxFailedChecks ?? null;
   levelFailed = false;
+  isPaused = false;
+  if (btnPause) btnPause.textContent = 'Pause';
+  if (renderSceneCallback) renderer.start(renderSceneCallback);
   updateStats();
 
   if (levelConfig.hasTimer === false) {
@@ -247,6 +254,7 @@ function startTimer(levelConfig = null) {
   }
 
   timerIntervalId = setInterval(() => {
+    if (isPaused) return;
     elapsedSeconds += 1;
 
     if (shiftInterval && elapsedSeconds % shiftInterval === 0 && levelConfig?.shiftingSettlements) {
@@ -369,6 +377,10 @@ function findRoadNearPoint(sx, sy, threshold = 10) {
 }
 
 function handleCanvasClick(event) {
+  if (isPaused) {
+    showStatus('Game paused — click Resume to continue.');
+    return;
+  }
   if (levelFailed) {
     showStatus('Level failed. Clear map or return to menu to retry.', true);
     return;
@@ -517,8 +529,34 @@ function initControls() {
       }
     });
   });
+  if (btnPause) {
+    btnPause.addEventListener('click', () => {
+      isPaused = !isPaused;
+      btnPause.textContent = isPaused ? 'Resume' : 'Pause';
+      if (isPaused) {
+        renderer.stop();
+        showStatus('Game paused');
+      } else {
+        if (renderSceneCallback) renderer.start(renderSceneCallback);
+        showStatus('Game resumed');
+      }
+    });
+  }
+
+  if (btnRestart) {
+    btnRestart.addEventListener('click', () => {
+      startLevel(gameState.getLevel());
+      showStatus(`Level ${gameState.getLevel()} restarted`);
+    });
+  }
+
   if (btnMenu) {
-    btnMenu.addEventListener('click', () => showScreen(screenMenu));
+    btnMenu.addEventListener('click', () => {
+      isPaused = true;
+      renderer.stop();
+      if (btnPause) btnPause.textContent = 'Resume';
+      showScreen(screenMenu);
+    });
   }
 }
 
@@ -560,7 +598,7 @@ function initGame() {
   updateStats();
   startTimer();
 
-  renderer.start((r) => {
+  renderSceneCallback = (r) => {
     const settlements = settlementManager.getAll();
     const byId = new Map(settlements.map((s) => [s.id, s]));
 
@@ -607,7 +645,9 @@ function initGame() {
         isSelected
       );
     });
-  });
+  };
+
+  renderer.start(renderSceneCallback);
 }
 
 document.addEventListener('DOMContentLoaded', initGame);
