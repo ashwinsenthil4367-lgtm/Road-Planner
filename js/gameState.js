@@ -136,4 +136,40 @@ export class GameState {
     this.budget = this.initialBudget;
     this.clearSelection();
   }
+
+  revalidateRoads(settlements, cellSize = 40, obstacleManager = null) {
+    const byId = new Map(settlements.map((s) => [s.id, s]));
+    const validRoads = [];
+    let removedCount = 0;
+
+    this.roads.forEach((road) => {
+      const from = byId.get(road.fromId);
+      const to = byId.get(road.toId);
+      if (!from || !to) {
+        this.budget += road.cost;
+        removedCount += 1;
+        return;
+      }
+
+      if (obstacleManager) {
+        const x1 = (from.gx + 0.5) * cellSize;
+        const y1 = (from.gy + 0.5) * cellSize;
+        const x2 = (to.gx + 0.5) * cellSize;
+        const y2 = (to.gy + 0.5) * cellSize;
+        if (obstacleManager.intersectsSegment(x1, y1, x2, y2, cellSize)) {
+          this.budget += road.cost;
+          removedCount += 1;
+          return;
+        }
+      }
+
+      const newCost = calculateRoadCost(from, to, cellSize);
+      this.budget += road.cost - newCost;
+      road.cost = newCost;
+      validRoads.push(road);
+    });
+
+    this.roads = validRoads;
+    return removedCount;
+  }
 }

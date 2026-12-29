@@ -45,6 +45,7 @@ let levelMST = null;
 let cursorPos = null;
 let elapsedSeconds = 0;
 let timerIntervalId = null;
+let shiftStep = 0;
 
 function showScreen(targetScreen) {
   [screenMenu, screenLevels, screenHowTo, gameContainer].forEach((screen) => {
@@ -102,7 +103,7 @@ function startLevel(levelNumber = 1) {
     }
     if (statTimer) statTimer.textContent = 'No Timer';
   } else {
-    startTimer();
+    startTimer(levelConfig);
   }
 
   showScreen(gameContainer);
@@ -134,13 +135,59 @@ function formatTime(totalSeconds) {
   return `${mins}:${secs}`;
 }
 
-function startTimer() {
+function startTimer(levelConfig = null) {
   if (timerIntervalId !== null) clearInterval(timerIntervalId);
+  const timeLimit = levelConfig?.timeLimit ?? null;
+  const shiftInterval = levelConfig?.shiftInterval ?? null;
   elapsedSeconds = 0;
-  if (statTimer) statTimer.textContent = formatTime(elapsedSeconds);
+  shiftStep = 0;
+
+  if (statTimer) {
+    statTimer.textContent = formatTime(timeLimit ?? 0);
+  }
+
   timerIntervalId = setInterval(() => {
     elapsedSeconds += 1;
-    if (statTimer) statTimer.textContent = formatTime(elapsedSeconds);
+
+    if (shiftInterval && elapsedSeconds % shiftInterval === 0 && levelConfig?.shiftingSettlements) {
+      shiftStep = (shiftStep + 1) % 2;
+      settlementManager.getAll().forEach((s) => {
+        const positions = levelConfig.shiftingSettlements[s.id];
+        if (positions && positions[shiftStep]) {
+          s.gx = positions[shiftStep].gx;
+          s.gy = positions[shiftStep].gy;
+        }
+      });
+
+      const removedCount = gameState.revalidateRoads(
+        settlementManager.getAll(),
+        renderer.cellSize,
+        obstacleManager
+      );
+      levelMST = calculateKruskalMST(
+        settlementManager.getAll(),
+        renderer.cellSize,
+        obstacleManager
+      );
+      updateStats();
+      showStatus(
+        removedCount > 0
+          ? `Ground shifted! ${removedCount} invalid road(s) removed.`
+          : 'Ground shifted! Settlement positions updated.'
+      );
+    }
+
+    if (timeLimit !== null) {
+      const remaining = Math.max(0, timeLimit - elapsedSeconds);
+      if (statTimer) statTimer.textContent = formatTime(remaining);
+      if (remaining === 0) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+        showStatus("Time's up! Try again.", true);
+      }
+    } else if (statTimer) {
+      statTimer.textContent = formatTime(elapsedSeconds);
+    }
   }, 1000);
 }
 

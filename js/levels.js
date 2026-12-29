@@ -17,9 +17,22 @@ export const LEVELS = [
   },
   {
     id: 2,
-    name: 'Twin Lakes',
-    description: 'Navigate between two large lakes with 6 settlements.',
+    name: 'Shifting Ground',
+    description: '6 settlements, 90s timer. Two settlements shift every 20s.',
     unlocked: true,
+    hasTimer: true,
+    timeLimit: 90,
+    shiftInterval: 20,
+    shiftingSettlements: {
+      s2: [
+        { gx: 7, gy: 2 },
+        { gx: 10, gy: 5 },
+      ],
+      s5: [
+        { gx: 9, gy: 12 },
+        { gx: 6, gy: 13 },
+      ],
+    },
     settlements: [
       { id: 's1', label: 'A', gx: 2, gy: 4, color: '#38bdf8' },
       { id: 's2', label: 'B', gx: 7, gy: 2, color: '#22c55e' },
@@ -29,8 +42,8 @@ export const LEVELS = [
       { id: 's6', label: 'F', gx: 14, gy: 10, color: '#14b8a6' },
     ],
     obstacles: [
-      { id: 'obs-1', type: 'lake', gx: 5.5, gy: 7.0, radius: 1.6 },
-      { id: 'obs-2', type: 'lake', gx: 10.8, gy: 7.5, radius: 1.5 },
+      { id: 'obs-1', type: 'lake', gx: 5.5, gy: 7.0, radius: 1.5 },
+      { id: 'obs-2', type: 'lake', gx: 10.8, gy: 7.5, radius: 1.4 },
       { id: 'obs-3', type: 'obstacle', gx: 8.0, gy: 4.5, radius: 0.8 },
     ],
   },
