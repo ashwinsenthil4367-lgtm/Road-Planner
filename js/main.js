@@ -2,6 +2,7 @@ import { Renderer } from './renderer.js';
 import { SettlementManager } from './settlements.js';
 import { GameState, calculateRoadCost } from './gameState.js';
 import { ObstacleManager } from './obstacles.js';
+import { analyzeNetwork } from './network.js';
 
 const gameContainer = document.getElementById('game-container');
 const canvas = document.getElementById('game-canvas');
@@ -11,6 +12,7 @@ const statBudget = document.getElementById('stat-budget');
 const statExpenditure = document.getElementById('stat-expenditure');
 const statRoads = document.getElementById('stat-roads');
 const statConnections = document.getElementById('stat-connections');
+const statNetwork = document.getElementById('stat-network');
 const toolButtons = document.querySelectorAll('.btn-tool');
 const btnClear = document.getElementById('btn-clear');
 
@@ -40,13 +42,21 @@ function setActiveTool(toolName) {
 }
 
 function updateStats() {
-  const roadCount = gameState.getRoads().length;
+  const roads = gameState.getRoads();
+  const roadCount = roads.length;
   const totalExpenditure = gameState.getTotalExpenditure();
   const budget = gameState.getBudget();
+  const network = analyzeNetwork(settlementManager.getAll(), roads);
+
   if (statBudget) statBudget.textContent = `$${budget.toLocaleString()}`;
   if (statExpenditure) statExpenditure.textContent = `$${totalExpenditure.toLocaleString()}`;
   if (statRoads) statRoads.textContent = String(roadCount);
-  if (statConnections) statConnections.textContent = String(roadCount);
+  if (statConnections) {
+    statConnections.textContent = `${network.connectedSettlements} / ${network.totalSettlements}`;
+  }
+  if (statNetwork) {
+    statNetwork.textContent = network.isFullyConnected ? 'Complete' : 'Incomplete';
+  }
 }
 
 function pointToSegmentDistance(px, py, x1, y1, x2, y2) {
