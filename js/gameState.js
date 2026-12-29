@@ -6,7 +6,9 @@ export function calculateRoadCost(fromSettlement, toSettlement, cellSize = 40) {
 }
 
 export class GameState {
-  constructor() {
+  constructor(initialBudget = 1000) {
+    this.initialBudget = initialBudget;
+    this.budget = initialBudget;
     this.selectedSettlement = null;
     this.roads = [];
   }
@@ -40,7 +42,21 @@ export class GameState {
       cost,
     };
     this.roads.push(road);
+    this.budget -= cost;
     return road;
+  }
+
+  removeRoad(roadId) {
+    const index = this.roads.findIndex((road) => road.id === roadId);
+    if (index === -1) return null;
+
+    const [removed] = this.roads.splice(index, 1);
+    this.budget += removed.cost;
+    return removed;
+  }
+
+  getBudget() {
+    return this.budget;
   }
 
   getTotalExpenditure() {
@@ -53,6 +69,7 @@ export class GameState {
 
   clearRoads() {
     this.roads = [];
+    this.budget = this.initialBudget;
     this.clearSelection();
   }
 }
