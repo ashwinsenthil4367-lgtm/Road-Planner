@@ -12,6 +12,7 @@ export class GameState {
     this.budget = initialBudget;
     this.selectedSettlement = null;
     this.roads = [];
+    this.nextRoadId = 1;
   }
 
   getLevel() {
@@ -89,7 +90,7 @@ export class GameState {
     }
 
     const road = {
-      id: `r-${this.roads.length + 1}`,
+      id: `r-${this.nextRoadId++}`,
       fromId: fromSettlement.id,
       toId: toSettlement.id,
       cost: validation.cost,
@@ -97,6 +98,13 @@ export class GameState {
     this.roads.push(road);
     this.budget -= validation.cost;
     return { ok: true, road };
+  }
+
+  undoLastRoad() {
+    if (this.roads.length === 0) return null;
+    const removed = this.roads.pop();
+    this.budget += removed.cost;
+    return removed;
   }
 
   removeRoad(roadId) {

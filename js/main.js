@@ -57,6 +57,7 @@ const statOptimal = document.getElementById('stat-optimal');
 const statEfficiency = document.getElementById('stat-efficiency');
 const toolButtons = document.querySelectorAll('.btn-tool');
 const btnCheckNetwork = document.getElementById('btn-check-network');
+const btnUndo = document.getElementById('btn-undo');
 const btnClear = document.getElementById('btn-clear');
 
 let activeTool = 'road';
@@ -294,6 +295,7 @@ function startLevel(levelNumber = 1) {
       clearInterval(timerIntervalId);
       timerIntervalId = null;
     }
+    elapsedSeconds = 0;
     if (statTimer) statTimer.textContent = 'No Timer';
   } else {
     startTimer(levelConfig);
@@ -453,6 +455,23 @@ function findRoadNearPoint(sx, sy, threshold = 10) {
   return closestRoad;
 }
 
+function findSettlementNearPoint(sx, sy) {
+  const hitRadius = Math.max(20, renderer.cellSize * 0.55);
+  let closest = null;
+  let minDistance = hitRadius;
+
+  settlementManager.getAll().forEach((settlement) => {
+    const center = renderer.gridToScreen(settlement.gx + 0.5, settlement.gy + 0.5);
+    const dist = Math.hypot(sx - center.x, sy - center.y);
+    if (dist <= minDistance) {
+      minDistance = dist;
+      closest = settlement;
+    }
+  });
+
+  return closest;
+}
+
 function handleCanvasClick(event) {
   if (isPaused) {
     showStatus('Game paused — click Resume to continue.');
@@ -466,8 +485,7 @@ function handleCanvasClick(event) {
   const rect = canvas.getBoundingClientRect();
   const sx = event.clientX - rect.left;
   const sy = event.clientY - rect.top;
-  const { gx, gy } = renderer.screenToGrid(sx, sy);
-  const clickedSettlement = settlementManager.getAt(gx, gy);
+  const clickedSettlement = findSettlementNearPoint(sx, sy);
 
   if (activeTool === 'road') {
     if (!clickedSettlement) {
@@ -561,6 +579,21 @@ function initControls() {
           `Network incomplete: ${network.connectedSettlements}/${network.totalSettlements} connected.`,
           true
         );
+      }
+    });
+  }
+
+  if (btnUndo) {
+    btnUndo.addEventListener('click', () => {
+      if (isPaused || levelFailed) return;
+      const removed = gameState.undoLastRoad();
+      if (removed) {
+        soundEffects.playDemolish();
+        updateStats();
+        showStatus(`Undid last road (+$${removed.cost} refunded)`);
+      } else {
+        soundEffects.playError();
+        showStatus('Nothing to undo', true);
       }
     });
   }
@@ -721,8 +754,7 @@ function initGame() {
 
     if (activeTool === 'road' && gameState.selectedSettlement && cursorPos) {
       const selected = gameState.selectedSettlement;
-      const { gx, gy } = r.screenToGrid(cursorPos.x, cursorPos.y);
-      const hovered = settlementManager.getAt(gx, gy);
+      const hovered = findSettlementNearPoint(cursorPos.x, cursorPos.y);
 
       const start = r.gridToScreen(selected.gx + 0.5, selected.gy + 0.5);
       const targetPos = hovered

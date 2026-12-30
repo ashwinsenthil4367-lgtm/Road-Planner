@@ -23,6 +23,12 @@ export class Renderer {
     this.canvas.width = Math.floor(clientWidth * this.dpr);
     this.canvas.height = Math.floor(clientHeight * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    if (this.renderCallback && this.rafId === null) {
+      this.clear();
+      this.drawGrid();
+      this.renderCallback(this, performance.now());
+    }
   }
 
   gridToScreen(gx, gy) {
